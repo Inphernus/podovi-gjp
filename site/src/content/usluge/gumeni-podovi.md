@@ -2,8 +2,8 @@
 naslov: Gumeni podovi
 h1: Gumeni pod ugradnja za sportske dvorane i teretane
 metaOpis: Gumeni podovi u roli i pločama za sportske dvorane, teretane i visoko opterećene prostore. Elastični, protuklizni i otporni.
-grupa: elasticne
-redoslijed: 5
+grupa: rola
+redoslijed: 6
 fokus: false
 kljucneRijeci:
   - gumeni pod ugradnja

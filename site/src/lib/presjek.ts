@@ -19,7 +19,7 @@ export const SLOJEVI: Sloj[] = [
   {
     id: 'lvt', naziv: 'LVT podna obloga', dubina: '0–2,3 mm', velikiBroj: '2,3 mm', h: 9, strane: ['#8A6238', '#A57849'],
     naslov: 'LVT u uzorku riblje kosti',
-    tekst: 'Završni sloj, jedini koji se vidi. Lijepljena LVT obloga odlično radi s podnim grijanjem, ali uzorak riblje kosti traži iznimno ravnu podlogu jer se svaka neravnina ispod nje kasnije ocrta.',
+    tekst: 'Lijepljena LVT podna obloga odlično podnosi podno grijanje, ali isto tako zahtijeva iznimno ravnu podlogu jer se svaka neravnina prenosi na završni sloj.',
     link: { tekst: 'LVT vinil podovi', href: '/usluge/lvt-vinil/' },
   },
   {
@@ -53,7 +53,7 @@ export const SLOJEVI: Sloj[] = [
     link: null,
   },
   {
-    id: 'beton', naziv: 'Betonska podloga', dubina: 'nosiva ploča', velikiBroj: 'beton', h: 40, strane: ['#5D5A55', '#76736D'],
+    id: 'beton', naziv: 'Betonska ploča', dubina: 'nosiva ploča', velikiBroj: 'beton', h: 40, strane: ['#5D5A55', '#76736D'],
     naslov: 'Nosiva konstrukcija',
     tekst: 'Armiranobetonska ploča na kojoj počiva cijeli sustav. Sve iznad nje mora biti izvedeno redom i u pravim debljinama.',
     link: null,

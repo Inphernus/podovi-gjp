@@ -37,7 +37,9 @@ const doKontakta = async (page: Page) => {
 };
 
 const popuniKontakt = async (page: Page) => {
+  await odaberi(page, 'Ponudu šaljemo', 'Privatnoj osobi');
   await page.getByLabel('Ime i prezime').fill('Ana Horvat');
+  await page.getByLabel('Adresa').fill('Ilica 1, Zagreb');
   await page.getByLabel('E-mail').fill('ana@primjer.hr');
   await page.getByLabel('Broj telefona').fill('091 234 5678');
   await page.getByLabel(/Slažem se s obradom podataka/).check();
@@ -80,7 +82,7 @@ test('query parametri unaprijed popunjavaju korake', async ({ page }) => {
 test('klik na stavku naloga vraća na taj korak s odgovorom', async ({ page }) => {
   await odaberi(page, 'Vrsta objekta', 'Hotel, turistički ili ugostiteljski objekt');
   await page.getByRole('button', { name: 'Dalje' }).click();
-  await odaberi(page, 'Vrsta obloge', 'Epoksidni pod');
+  await odaberi(page, 'Vrsta obloge', 'Epoksi podni sustav');
   await page.getByRole('button', { name: 'Dalje' }).click();
   await odaberi(page, 'Površina', '150 – 500 m²');
   await page.getByRole('button', { name: 'Dalje' }).click();
@@ -92,7 +94,7 @@ test('klik na stavku naloga vraća na taj korak s odgovorom', async ({ page }) =
 test('osvježavanje vraća korak i odgovore', async ({ page }) => {
   await odaberi(page, 'Vrsta objekta', 'Hotel, turistički ili ugostiteljski objekt');
   await page.getByRole('button', { name: 'Dalje' }).click();
-  await odaberi(page, 'Vrsta obloge', 'Epoksidni pod');
+  await odaberi(page, 'Vrsta obloge', 'Epoksi podni sustav');
   await page.getByRole('button', { name: 'Dalje' }).click();
   await odaberi(page, 'Površina', '150 – 500 m²');
   await page.getByRole('button', { name: 'Dalje' }).click();
@@ -123,7 +125,31 @@ test('greška poslužitelja ostavlja podatke i prikazuje poruku', async ({ page 
 test('validacija kontakta prikazuje poruke uz polja', async ({ page }) => {
   await doKontakta(page);
   await page.getByRole('button', { name: 'Pošalji radni nalog' }).click();
-  await expect(page.getByText('Upišite ime i prezime.')).toBeVisible();
+  await expect(page.getByText('Odaberite jedan odgovor.')).toBeVisible();
+  await expect(page.getByText('Upišite adresu.')).toBeVisible();
   await expect(page.getByText('Potrebna je privola za obradu podataka.')).toBeVisible();
+});
+
+test('pravna osoba: traži naziv tvrtke i ispravan OIB, šalje ih bez imena', async ({ page }) => {
+  const tijela = await presretni(page);
+  await doKontakta(page);
+  await odaberi(page, 'Ponudu šaljemo', 'Pravnoj osobi (tvrtki)');
+  await expect(page.getByLabel('Ime i prezime')).toHaveCount(0);
+  await page.getByLabel('Naziv tvrtke').fill('Primjer d.o.o.');
+  await page.getByLabel('OIB tvrtke').fill('12345678901');
+  await page.getByLabel('Adresa').fill('Ilica 1, Zagreb');
+  await page.getByLabel('E-mail').fill('ured@primjer.hr');
+  await page.getByLabel('Broj telefona').fill('01 234 5678');
+  await page.getByLabel(/Slažem se s obradom podataka/).check();
+  await page.getByRole('button', { name: 'Pošalji radni nalog' }).click();
+  await expect(page.getByText('OIB nije ispravan. Provjerite 11 znamenki.')).toBeVisible();
+  await expect(page.getByLabel('OIB tvrtke')).toBeFocused();
+  await page.getByLabel('OIB tvrtke').fill('70545360117');
+  await page.getByRole('button', { name: 'Pošalji radni nalog' }).click();
+  await expect(page).toHaveURL(/hvala/);
+  expect(tijela[0]).toContain('70545360117');
+  expect(tijela[0]).toContain('Primjer d.o.o.');
+  expect(tijela[0]).toContain('name="osoba"');
+  expect(tijela[0]).not.toContain('name="ime"');
 });
 

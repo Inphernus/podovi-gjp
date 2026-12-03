@@ -11,6 +11,6 @@ export const rute = [
   '/politika-privatnosti/',
   '/impressum/',
   ...['koliko-se-susi-estrih', 'koji-pod-za-podno-grijanje', 'vinil-ili-laminat', 'linoleum-ili-pvc', 'sto-je-holker'].map((s) => `/savjeti/${s}/`),
-  ...['priprema-podloge', 'pvc-podovi', 'lvt-vinil', 'linoleum', 'gumeni-podovi', 'bolon-pleteni-vinil', 'tepih-ploce',
+  ...['priprema-podloge', 'pvc-podovi', 'lvt-vinil', 'linoleum', 'gumeni-podovi', 'pleteni-pvc', 'tepih-ploce',
     'tepih-u-roli', 'tepih-na-gripere', 'laminat', 'dupli-podovi', 'epoksidni-podovi', 'zavrsni-radovi'].map((s) => `/usluge/${s}/`),
 ];

@@ -2,7 +2,7 @@
 naslov: Dupli i kompjuterski podovi
 h1: Dupli pod i kompjuterski pod za urede i serverske sale
 metaOpis: Ugradnja duplih, odnosno podignutih tehničkih podova za serverske sale, urede i medijske prostore. Instalacije skrivene i dostupne.
-grupa: tehnicki
+grupa: dupli
 redoslijed: 11
 fokus: false
 kljucneRijeci:

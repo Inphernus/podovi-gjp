@@ -26,7 +26,7 @@ describe('filtrirajReference', () => {
 
 describe('prikazniNaziv', () => {
   it('bez dopuštenja za javno ime prikazuje tip i grad', () => {
-    expect(prikazniNaziv(sve[0].data)).toBe('Hoteli i ugostiteljstvo, Split');
+    expect(prikazniNaziv(sve[0].data)).toBe('Hoteli i ugostiteljski objekti, Split');
   });
   it('s dopuštenjem prikazuje naziv', () => {
     expect(prikazniNaziv({ ...sve[0].data, javnoIme: true })).toBe('Hotel A');

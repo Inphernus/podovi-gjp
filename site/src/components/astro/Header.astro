@@ -6,6 +6,7 @@
 // Escape, fokus, klik na pozadinu, ulaz 500 ms / izlaz 300 ms), aria-current na trenutnoj stranici.
 import logo from '../../../public/logo.svg?raw';
 import { site } from '../../lib/site';
+import { SAVJETI_JAVNI } from '../../lib/vidljivost';
 
 const nav = [
   { href: '/usluge/', tekst: 'Usluge' },
@@ -13,7 +14,7 @@ const nav = [
   { href: '/savjeti/', tekst: 'Savjeti' },
   { href: '/o-nama/', tekst: 'O nama' },
   { href: '/kontakt/', tekst: 'Kontakt' },
-];
+].filter((n) => SAVJETI_JAVNI || n.href !== '/savjeti/');
 const trenutna = Astro.url.pathname;
 const tel = `tel:${site.telefon.replace(/\s/g, '')}`;
 

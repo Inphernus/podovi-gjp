@@ -1,8 +1,8 @@
 ---
 naslov: LVT vinil podovi
 h1: LVT vinil podovi — ploče, daske, riblja kost i chevron
-metaOpis: "Ugradnja LVT vinil podova u svim formatima: daska, riblja kost, chevron, veliki format i loose-lay. Lijepljeno ili bez punog lijepljenja."
-grupa: elasticne
+metaOpis: "Ugradnja LVT vinil podova u svim formatima: daska, riblja kost, chevron, veliki format i loose-lay. Ugradnja bordura. Lijepljeno ili bez punog lijepljenja."
+grupa: ploce
 redoslijed: 3
 fokus: true
 kljucneRijeci:

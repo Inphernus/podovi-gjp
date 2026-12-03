@@ -2,8 +2,8 @@
 naslov: PVC podovi u roli
 h1: Postavljanje PVC podova s varenim spojevima i holkerima
 metaOpis: Homogeni i heterogeni PVC podovi u roli s toplinski varenim spojevima i holkerima. Za bolnice, vrtiće, škole i javne objekte.
-grupa: elasticne
-redoslijed: 2
+grupa: rola
+redoslijed: 5
 fokus: true
 kljucneRijeci:
   - postavljanje PVC podova

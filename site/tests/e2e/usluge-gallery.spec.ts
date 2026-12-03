@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const FOKUS = ['/usluge/lvt-vinil/', '/usluge/tepih-ploce/', '/usluge/pvc-podovi/', '/usluge/epoksidni-podovi/'];
 const OSTALE = [
-  '/usluge/priprema-podloge/', '/usluge/linoleum/', '/usluge/gumeni-podovi/', '/usluge/bolon-pleteni-vinil/',
+  '/usluge/priprema-podloge/', '/usluge/linoleum/', '/usluge/gumeni-podovi/', '/usluge/pleteni-pvc/',
   '/usluge/tepih-u-roli/', '/usluge/tepih-na-gripere/', '/usluge/laminat/', '/usluge/dupli-podovi/', '/usluge/zavrsni-radovi/',
 ];
 
@@ -15,10 +15,17 @@ test.describe('bez JavaScripta', () => {
   });
 });
 
-test('ispod galerije su linkovi na ostalih 9 usluga', async ({ page }) => {
+test('ispod galerije je 8 kategorija s poveznicama na sve usluge', async ({ page }) => {
   await page.goto('/');
   const ostale = page.locator('[data-usluge-ostale]');
-  for (const href of OSTALE) await expect(ostale.locator(`a[href="${href}"]`)).toHaveCount(1);
+  await expect(ostale.locator('h3')).toHaveText([
+    'Priprema podloge', 'Obloge u pločama', 'Obloge u roli', 'Tekstilne obloge', 'Dupli pod (kompjuterski)',
+    'Lijevani podni sustavi', 'Premazi', 'Završni radovi',
+  ]);
+  for (const href of [...FOKUS, ...OSTALE]) await expect(ostale.locator(`a[href="${href}"]`).first()).toBeVisible();
+  // stavke bez vlastite stranice su tekst, ne poveznica
+  await expect(ostale.getByText('Gotovi parket', { exact: true })).toBeVisible();
+  await expect(ostale.getByRole('link', { name: 'Gotovi parket' })).toHaveCount(0);
 });
 
 test('fokus tipkovnicom otvara drugi panel', async ({ page }) => {
@@ -32,11 +39,11 @@ test('fokus tipkovnicom otvara drugi panel', async ({ page }) => {
   await expect(paneli.nth(0).locator('button')).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('kako radimo ima 5 koraka', async ({ page }) => {
+test('kako radimo ima 6 koraka', async ({ page }) => {
   await page.goto('/');
   const koraci = page.locator('[data-proces] ol > li');
-  await expect(koraci).toHaveCount(5);
-  await expect(koraci.first()).toContainText('Izlazak na teren');
+  await expect(koraci).toHaveCount(6);
+  await expect(koraci.first()).toContainText('Uvid u gradilište');
 });
 
 test('FAQ ima 5 pitanja i jedan FAQPage JSON-LD', async ({ page }) => {

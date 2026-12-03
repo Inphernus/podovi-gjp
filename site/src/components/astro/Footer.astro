@@ -1,6 +1,7 @@
 ---
 import HoverGumb from "../ui/HoverGumb.astro";
 import { getCollection } from 'astro:content';
+import { SAVJETI_JAVNI } from '../../lib/vidljivost';
 import logo from '../../../public/logo.svg?raw';
 import { site } from '../../lib/site';
 
@@ -29,7 +30,7 @@ const godina = new Date().getFullYear();
       <h2>Podovi GJP</h2>
       <ul>
         <li><a href="/reference/">Reference</a></li>
-        <li><a href="/savjeti/">Savjeti</a></li>
+        {SAVJETI_JAVNI && <li><a href="/savjeti/">Savjeti</a></li>}
         <li><a href="/o-nama/">O nama</a></li>
         <li><a href="/politika-privatnosti/">Politika privatnosti</a></li>
         <li><a href="/impressum/">Impressum</a></li>

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import matter from 'gray-matter';
 
 export const USLUGE = [
-  'priprema-podloge', 'pvc-podovi', 'lvt-vinil', 'linoleum', 'gumeni-podovi', 'bolon-pleteni-vinil', 'tepih-ploce',
+  'priprema-podloge', 'pvc-podovi', 'lvt-vinil', 'linoleum', 'gumeni-podovi', 'pleteni-pvc', 'tepih-ploce',
   'tepih-u-roli', 'tepih-na-gripere', 'laminat', 'dupli-podovi', 'epoksidni-podovi', 'zavrsni-radovi',
 ];
 

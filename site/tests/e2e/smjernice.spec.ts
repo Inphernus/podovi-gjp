@@ -45,7 +45,9 @@ test('forma: e-mail bez provjere pravopisa i fokus na prvu grešku', async ({ pa
   await page.reload();
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
   expect(await page.getByLabel('E-mail').evaluate((el) => (el as HTMLInputElement).spellcheck)).toBe(false);
+  await page.getByRole('radiogroup', { name: 'Ponudu šaljemo' }).getByRole('radio', { name: 'Privatnoj osobi' }).click();
   await page.getByLabel('Ime i prezime').fill('Ana');
+  await page.getByLabel('Adresa').fill('Ilica 1');
   await page.getByRole('button', { name: 'Pošalji radni nalog' }).click();
   await expect(page.getByLabel('E-mail')).toBeFocused();
 });
@@ -57,7 +59,7 @@ test('Lighthouse a11y: tabpanel nije article, galerija ima kontrast i ime = vidl
 
   const galerija = page.locator('[data-usluge-galerija]');
   await expect(galerija.locator('button[aria-label]')).toHaveCount(0);
-  await expect(galerija.getByRole('button', { name: /^LVT vinil podovi/ })).toBeVisible();
+  await expect(galerija.getByRole('button', { name: /^Podne obloge od vinila \(LVT\)/ })).toBeVisible();
 
   // neaktivni natpis: kontrast prema pozadini ≥ 4.5
   const omjer = await galerija.locator('button[aria-expanded="false"] .truncate').first().evaluate((el) => {

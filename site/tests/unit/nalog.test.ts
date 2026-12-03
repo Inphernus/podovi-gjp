@@ -16,7 +16,8 @@ import {
 } from '../../src/lib/nalog';
 
 const datoteka = (ime: string, bajtova: number) => new File([new Uint8Array(bajtova)], ime);
-const kontaktOk = { ime: 'Ana Horvat', email: 'ana@primjer.hr', telefon: '091 234 5678', privola: 'da' };
+const kontaktOk = { osoba: 'privatna', ime: 'Ana Horvat', adresa: 'Ilica 1, Zagreb', email: 'ana@primjer.hr', telefon: '091 234 5678', privola: 'da' };
+const pravnaOk = { osoba: 'pravna', tvrtka: 'Primjer d.o.o.', oib: '70545360117', adresa: 'Ilica 1, Zagreb', email: 'ured@primjer.hr', telefon: '01 234 5678', privola: 'da' };
 
 describe('koraci', () => {
   it('ima 8 koraka redom', () => {
@@ -62,7 +63,8 @@ describe('pocetniKorak', () => {
 describe('validateStep', () => {
   it('kontakt bez podataka vraća sve poruke', () => {
     expect(validateStep('kontakt', {})).toEqual({
-      ime: 'Upišite ime i prezime.',
+      osoba: 'Odaberite jedan odgovor.',
+      adresa: 'Upišite adresu.',
       email: 'Upišite ispravnu e-mail adresu.',
       telefon: 'Upišite broj telefona, npr. 091 234 5678.',
       privola: 'Potrebna je privola za obradu podataka.',
@@ -71,6 +73,39 @@ describe('validateStep', () => {
 
   it('ispravan kontakt nema grešaka', () => {
     expect(validateStep('kontakt', kontaktOk)).toEqual({});
+    expect(validateStep('kontakt', pravnaOk)).toEqual({});
+  });
+
+  it('privatna osoba: obavezno ime i prezime, bez tvrtke i OIB-a', () => {
+    const g = validateStep('kontakt', { ...kontaktOk, ime: '' });
+    expect(g.ime).toBe('Upišite ime i prezime.');
+    expect(g.tvrtka).toBeUndefined();
+    expect(g.oib).toBeUndefined();
+  });
+
+  it('pravna osoba: obavezni naziv tvrtke i OIB, ime nije obavezno', () => {
+    const g = validateStep('kontakt', { ...pravnaOk, tvrtka: '', oib: '' });
+    expect(g.tvrtka).toBe('Upišite naziv tvrtke.');
+    expect(g.oib).toBe('Upišite OIB tvrtke.');
+    expect(g.ime).toBeUndefined();
+  });
+
+  it('OIB mora imati 11 znamenki i ispravnu kontrolnu znamenku', () => {
+    for (const oib of ['1234567890', '12345678901', '7054536011a']) {
+      expect(validateStep('kontakt', { ...pravnaOk, oib }).oib, oib).toBe('OIB nije ispravan. Provjerite 11 znamenki.');
+    }
+    expect(validateStep('kontakt', { ...pravnaOk, oib: ' 70545360117 ' }).oib).toBeUndefined();
+  });
+
+  it('u slanje idu samo polja odabrane vrste osobe', () => {
+    const privatna = toFormData({ ...pravnaOk, osoba: 'privatna', ime: 'Ana Horvat' });
+    expect(privatna.get('ime')).toBe('Ana Horvat');
+    expect(privatna.get('tvrtka')).toBeNull();
+    expect(privatna.get('oib')).toBeNull();
+    const pravna = toFormData({ ...kontaktOk, osoba: 'pravna', tvrtka: 'Primjer d.o.o.', oib: '70545360117' });
+    expect(pravna.get('ime')).toBeNull();
+    expect(pravna.get('oib')).toBe('70545360117');
+    expect(pravna.get('adresa')).toBe('Ilica 1, Zagreb');
   });
 
   it('telefon prihvaća hrvatske formate', () => {

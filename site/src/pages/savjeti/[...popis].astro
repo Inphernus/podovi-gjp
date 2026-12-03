@@ -4,6 +4,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/astro/Breadcrumbs.astro';
 import CtaTraka from '../../components/astro/CtaTraka.astro';
 import { breadcrumbSchema } from '../../lib/schema';
+import { SAVJETI_JAVNI } from '../../lib/vidljivost';
+
+// Popis savjeta je ruta s neobaveznim parametrom da se, dok savjeti nisu javni, uopće ne generira /savjeti/
+export function getStaticPaths() {
+  return SAVJETI_JAVNI ? [{ params: { popis: undefined } }] : [];
+}
 
 const savjeti = (await getCollection('savjeti')).sort((a, b) => b.data.datum.getTime() - a.data.datum.getTime());
 const putanja = [

@@ -9,7 +9,7 @@ export const GET: APIRoute = async () => {
   const tekst = [
     `# ${site.naziv}`,
     '',
-    `> ${site.naziv} izvodi podopolagačke radove za poslovne, javne i privatne prostore diljem Hrvatske, s fokusom na LVT podne obloge, tepihe, PVC podove u roli i epoksidne sustave, uključujući pripremu podloge i završne radove.`,
+    `> ${site.naziv} izvodi podopolagačke radove za poslovne, javne i privatne objekte diljem Hrvatske i šire, od pripreme podloge do završnih radova: LVT, laminat i parket, obloge u roli (PVC, linoleum, guma), tekstilne obloge, dupli podovi, lijevani podni sustavi i premazi.`,
     '',
     `Područje rada: ${site.podrucje}`,
     '',

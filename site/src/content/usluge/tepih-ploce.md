@@ -3,7 +3,7 @@ naslov: Tepih ploče
 h1: Tepih ploče ugradnja za urede i open space
 metaOpis: Ugradnja tepih ploča za urede i open space. Odlična akustika, mali otpad i jednostavna zamjena pojedinačnih ploča.
 grupa: tekstilne
-redoslijed: 7
+redoslijed: 9
 fokus: true
 kljucneRijeci:
   - tepih ploče ugradnja
@@ -30,7 +30,7 @@ faq:
 srodne:
   - tepih-u-roli
   - dupli-podovi
-  - bolon-pleteni-vinil
+  - pleteni-pvc
 ---
 
 ## Kada je dobar izbor

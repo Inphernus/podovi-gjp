@@ -1,5 +1,6 @@
 ---
 import { SLOJEVI, renderPresjekSvg } from '../../lib/presjek';
+import { SAVJETI_JAVNI } from '../../lib/vidljivost';
 
 const svg = renderPresjekSvg(SLOJEVI);
 ---
@@ -32,7 +33,7 @@ const svg = renderPresjekSvg(SLOJEVI);
               <span class="big" aria-hidden="true">{s.velikiBroj}</span>
               <h3>{s.naslov}</h3>
               <p>{s.tekst}</p>
-              {s.link && <a class="link" href={s.link.href}>{s.link.tekst}</a>}
+              {s.link && (SAVJETI_JAVNI || !s.link.href.startsWith('/savjeti/')) && <a class="link" href={s.link.href}>{s.link.tekst}</a>}
             </section>
           ))}
         </div>

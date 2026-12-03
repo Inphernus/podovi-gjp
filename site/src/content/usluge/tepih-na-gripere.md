@@ -3,7 +3,7 @@ naslov: Tepih na gripere
 h1: Tepih na gripere za hotele i reprezentativne prostore
 metaOpis: Napinjanje tepiha na griper letvice uz filc ili gumenu podlogu. Mekan hod, bolja akustika i zamjena tepiha bez oštećenja podloge.
 grupa: tekstilne
-redoslijed: 9
+redoslijed: 10
 fokus: false
 kljucneRijeci:
   - tepih na gripere

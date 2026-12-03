@@ -16,7 +16,7 @@ test.describe('bez JavaScripta', () => {
 
 test('zahvalna stranica', async ({ page }) => {
   await page.goto('/hvala/?objekt=hotel');
-  await expect(page.locator('main')).toContainText('ponudu u roku 48 sati');
+  await expect(page.locator('main')).toContainText('ponudu u najkraćem mogućem roku');
   await expect(page.locator('[data-hvala-proces] li')).toHaveCount(4);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await expect(page.locator('[data-hvala-reference] [data-referenca]:visible')).not.toHaveCount(0);

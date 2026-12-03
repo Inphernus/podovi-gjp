@@ -1,20 +1,18 @@
 ---
-import { getCollection } from 'astro:content';
 import HoverExpandGallery, { type HoverExpandItem } from '../ui/hover-expand-gallery';
-
-const sve = (await getCollection('usluge')).sort((a, b) => a.data.redoslijed - b.data.redoslijed);
+import { KATEGORIJE } from '../../lib/kategorije';
 
 // Četiri glavna fokusa (specifikacija §7.1). Dok nema fotografija, podloga je materijalna tekstura u CSS-u.
 const galerija: HoverExpandItem[] = [
   {
-    title: 'LVT vinil podovi',
+    title: 'Podne obloge od vinila (LVT)',
     meta: 'daska, riblja kost, chevron',
     opis: 'Izgled drva i kamena s otpornošću na vlagu. Lijepljeno ili loose-lay, u svim formatima.',
     href: '/usluge/lvt-vinil/',
     accent: 'repeating-linear-gradient(45deg,#B88A57 0 28px,#A87B4A 28px 30px,#C29563 30px 58px,#9E7244 58px 60px)',
   },
   {
-    title: 'Tepisi',
+    title: 'Tekstilne podne obloge (tepisi)',
     meta: 'ploče, rola, griperi',
     opis: 'Tepih ploče za urede, tepih u roli i na gripere za hotele i dvorane. Najbolja akustika od svih obloga.',
     href: '/usluge/tepih-ploce/',
@@ -28,7 +26,7 @@ const galerija: HoverExpandItem[] = [
     accent: 'linear-gradient(90deg,transparent 0 49.6%,#7E8C8A 49.6% 50.4%,transparent 50.4%) 0 0/200px 100%, #9DAAA8',
   },
   {
-    title: 'Epoksidni podovi',
+    title: 'Epoksi podni sustavi',
     meta: 'samolijevni i premazni sustavi',
     opis: 'Bešavna, kemijski otporna ploha za proizvodnju, skladišta i garaže, s punom pripremom podloge.',
     href: '/usluge/epoksidni-podovi/',
@@ -36,36 +34,25 @@ const galerija: HoverExpandItem[] = [
   },
 ];
 
-const fokusSlugovi = new Set(['lvt-vinil', 'tepih-ploce', 'pvc-podovi', 'epoksidni-podovi']);
-const GRUPA_NAZIV: Record<string, string> = {
-  priprema: 'Priprema',
-  elasticne: 'Elastične obloge',
-  tekstilne: 'Tekstilne obloge',
-  laminat: 'Laminat',
-  tehnicki: 'Tehnički podovi',
-  epoksid: 'Epoksid',
-  zavrsni: 'Završni radovi',
-};
-const ostale = sve.filter((u) => !fokusSlugovi.has(u.id));
-const grupe = [...new Set(ostale.map((u) => u.data.grupa))].map((g) => ({
-  naziv: GRUPA_NAZIV[g],
-  usluge: ostale.filter((u) => u.data.grupa === g),
-}));
 ---
 
 <section class="usluge" aria-labelledby="usluge-naslov">
   <div class="wrap head">
     <h2 id="usluge-naslov">Usluge</h2>
-    <p>Četiri sustava koja radimo najčešće, a ispod njih sve ostalo što izvodimo, od pripreme podloge do zadnje cokle.</p>
+    <p>Četiri sustava koja radimo najčešće, a ispod njih sve što izvodimo, od pripreme podloge do završnih radova.</p>
   </div>
   <div class="wrap">
     <HoverExpandGallery client:idle items={galerija} vodoravno mobileImageHeight={220} />
   </div>
   <div class="wrap ostale" data-usluge-ostale>
-    {grupe.map((g) => (
+    {KATEGORIJE.map((k) => (
       <div>
-        <h3>{g.naziv}</h3>
-        <ul>{g.usluge.map((u) => <li><a href={`/usluge/${u.id}/`}>{u.data.naslov}</a></li>)}</ul>
+        <h3>{k.naziv}</h3>
+        <ul>
+          {k.stavke.map((s) => (
+            <li>{s.slug ? <a href={`/usluge/${s.slug}/`}>{s.naziv}</a> : <span>{s.naziv}</span>}</li>
+          ))}
+        </ul>
       </div>
     ))}
   </div>
@@ -81,7 +68,7 @@ const grupe = [...new Set(ostale.map((u) => u.data.grupa))].map((g) => ({
   }
   h3 { margin: 0 0 0.5rem; font-size: 1rem; font-stretch: 100%; font-weight: 600; color: var(--muted-foreground); line-height: 1.3; }
   ul { list-style: none; margin: 0; padding: 0; }
-  li a {
+  li a, li span {
     display: inline-block; padding-block: 0.4rem; color: inherit; font-weight: 700; text-decoration: none; position: relative;
   }
   li a::after {

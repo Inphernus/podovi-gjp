@@ -1,6 +1,6 @@
 ---
 naslov: "Koji pod za podno grijanje"
-metaOpis: "Koje podne obloge dobro rade s podnim grijanjem: lijepljeni LVT, PVC i linoleum, tepih i laminat. Što treba znati o estrihu i protokolu grijanja."
+metaOpis: "Koje podne obloge dobro rade s podnim grijanjem: lijepljeni LVT, PVC, linoleum i tepih. Što treba znati o estrihu i protokolu grijanja."
 datum: 2026-10-19
 kratakOdgovor: "Za podno grijanje najbolje rade tanke, cijelom površinom lijepljene obloge poput LVT-a, PVC-a i linoleuma, jer brzo provode toplinu i ostaju stabilne. Uvjet je zreo estrih koji je prošao protokol grijanja i ljepilo predviđeno za grijane podloge."
 povezaneUsluge: [lvt-vinil, pvc-podovi, linoleum, priprema-podloge]
@@ -20,8 +20,6 @@ Podno grijanje i podna obloga rade zajedno. Dobra obloga brzo propušta toplinu 
 **PVC u roli i linoleum** također su tanki i lijepljeni, pa se dobro ponašaju na grijanim estrisima. Linoleum traži nešto zreliju i sušu podlogu od PVC-a.
 
 **Tepih** se može postaviti na podno grijanje, ali izolira. Ako je važna brzina zagrijavanja, biraju se tanji tepisi s malim toplinskim otporom.
-
-**Laminat** u plivajućoj izvedbi radi uz odgovarajuću podlogu, ali sloj zraka i podloga ispod njega usporavaju prijenos topline.
 
 ## Estrih je važniji od obloge
 

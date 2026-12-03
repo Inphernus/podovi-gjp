@@ -30,6 +30,7 @@ test('kriva vrsta priloga javlja se odmah pri odabiru', async ({ page }) => {
 
 test('kontakt podaci se ne spremaju u preglednik', async ({ page }) => {
   await naKorak(page, KONTAKT);
+  await page.getByRole('radiogroup', { name: 'Ponudu šaljemo' }).getByRole('radio', { name: 'Privatnoj osobi' }).click();
   await page.getByLabel('Ime i prezime').fill('Ana Horvat');
   await page.getByLabel('E-mail').fill('ana@primjer.hr');
   const spremljeno = await page.evaluate(() => sessionStorage.getItem('gjp-radni-nalog') ?? '');

@@ -2,7 +2,7 @@
 naslov: Linoleum
 h1: Linoleum postavljanje s varenim spojevima i holkerima
 metaOpis: Prirodni linoleum za vrtiće, škole i javne objekte, lijepljen s varenim spojevima i holkerima. Dug vijek i prirodno antibakterijska površina.
-grupa: elasticne
+grupa: rola
 redoslijed: 4
 fokus: false
 kljucneRijeci:

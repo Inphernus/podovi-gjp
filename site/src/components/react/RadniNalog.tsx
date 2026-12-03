@@ -4,7 +4,7 @@ import * as React from 'react';
 import Choicebox from '../ui/choicebox';
 import {
   STEPS, PRILOG_EXT, visibleSteps, nextStep, prevStep, prefillFromQuery, validateStep, toFormData, nalogSummary,
-  loadAnswers, loadKorak, saveAnswers, pocetniKorak, type Answers, type StepId, type FieldName, type Polje,
+  loadAnswers, loadKorak, saveAnswers, pocetniKorak, poljeVidljivo, type Answers, type StepId, type FieldName, type Polje,
 } from '../../lib/nalog';
 
 type Greske = Partial<Record<FieldName | 'prilog', string>>;
@@ -87,7 +87,7 @@ export default function RadniNalog({ telefon }: { telefon: string }) {
   // Greške se prikazuju uz polja, a fokus ide na prvo neispravno polje (redom kao u koraku)
   const prikaziGreske = (g: Greske) => {
     setGreske(g);
-    const prvo = [...def.polja.map((p) => p.name), 'prilog'].find((n) => g[n as FieldName | 'prilog']);
+    const prvo = [...def.polja.filter((p) => poljeVidljivo(p, a)).map((p) => p.name), 'prilog'].find((n) => g[n as FieldName | 'prilog']);
     if (!prvo) return;
     requestAnimationFrame(() => {
       const el =
@@ -167,7 +167,7 @@ export default function RadniNalog({ telefon }: { telefon: string }) {
         ) : (
           p.tip === 'email' ? <input type="email" spellcheck={false} {...zajednicko} />
           : p.tip === 'tel' ? <input type="tel" inputMode="tel" {...zajednicko} />
-          : <input type="text" {...zajednicko} />
+          : <input type="text" inputMode={p.inputmode} {...zajednicko} />
         )}
         {greska ? <p id={`${id}-greska`} className="mt-1 font-semibold text-[#9B2C1F]">{greska}</p> : null}
       </div>
@@ -189,7 +189,7 @@ export default function RadniNalog({ telefon }: { telefon: string }) {
         <div key={korak} className="nalog-korak">
           <h2 ref={naslovRef} tabIndex={-1} className="mb-5 text-[clamp(1.9rem,4vw,2.8rem)] outline-none">{def.pitanje}</h2>
           {def.napomena ? <p className="mb-5 max-w-[40em] border-l-2 border-primary pl-4 text-muted-foreground">{def.napomena}</p> : null}
-          {def.polja.map(polje)}
+          {def.polja.filter((p) => poljeVidljivo(p, a)).map(polje)}
 
           {korak === 'kontakt' ? (
             <div className="mb-6">

@@ -1,7 +1,7 @@
 ---
 naslov: Priprema podloge
 h1: Priprema podloge i niveliranje poda
-metaOpis: Brušenje, sanacija pukotina u estrihu i niveliranje samorazlijevajućim masama. Podloga spremna za PVC, LVT, linoleum i tepih.
+metaOpis: Brušenje, sanacija pukotina u estrihu i niveliranje masama. Podloga spremna za polaganje podnih obloga.
 grupa: priprema
 redoslijed: 1
 fokus: false

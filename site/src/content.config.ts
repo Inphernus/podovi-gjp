@@ -1,10 +1,11 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { GRUPE } from './lib/kategorije';
 
 const faq = z.array(z.object({ pitanje: z.string(), odgovor: z.string() }));
 
-export const GRUPE = ['priprema', 'elasticne', 'tekstilne', 'laminat', 'tehnicki', 'epoksid', 'zavrsni'] as const;
+export { GRUPE };
 export const TIPOVI_OBJEKTA = ['ured', 'zdravstvo', 'obrazovanje', 'hotel', 'sport', 'industrija', 'trgovina', 'stambeni'] as const;
 
 const usluge = defineCollection({

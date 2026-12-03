@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('reference: kartica prikazuje tip, oblogu, površinu i grad', async ({ page }) => {
   await page.goto('/reference/');
   const kartica = page.locator('[data-referenca]').filter({ hasText: 'Split' }).first();
-  await expect(kartica).toContainText('Hoteli i ugostiteljstvo');
+  await expect(kartica).toContainText('Hoteli i ugostiteljski objekti');
   await expect(kartica).toContainText('LVT vinil podovi');
   await expect(kartica).toContainText('1.200 m²');
 });

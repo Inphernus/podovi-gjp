@@ -4,19 +4,20 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/astro/Breadcrumbs.astro';
 import CtaTraka from '../../components/astro/CtaTraka.astro';
 import { breadcrumbSchema } from '../../lib/schema';
-import { GRUPE } from '../../content.config';
+import { KATEGORIJE } from '../../lib/kategorije';
 
-const usluge = (await getCollection('usluge')).sort((a, b) => a.data.redoslijed - b.data.redoslijed);
-const NAZIV: Record<(typeof GRUPE)[number], string> = {
-  priprema: 'Priprema podloge',
-  elasticne: 'Elastične podne obloge',
-  tekstilne: 'Tekstilne podne obloge',
-  laminat: 'Laminat',
-  tehnicki: 'Tehnički podovi',
-  epoksid: 'Epoksidni i poliuretanski sustavi',
-  zavrsni: 'Završni radovi',
-};
-const grupe = GRUPE.map((g) => ({ g, naziv: NAZIV[g], usluge: usluge.filter((u) => u.data.grupa === g) })).filter((x) => x.usluge.length);
+const usluge = new Map((await getCollection('usluge')).map((u) => [u.id, u]));
+// Opis stranice usluge prikazuje se samo uz prvu stavku koja na nju vodi (npr. lajsne i silikoniranje dijele stranicu)
+const opisano = new Set<string>();
+const grupe = KATEGORIJE.map((k) => ({
+  g: k.id,
+  naziv: k.naziv,
+  stavke: k.stavke.map((s) => {
+    const opis = s.slug && !opisano.has(s.slug) ? usluge.get(s.slug)?.data.metaOpis : undefined;
+    if (s.slug) opisano.add(s.slug);
+    return { ...s, opis };
+  }),
+}));
 const putanja = [
   { naziv: 'Naslovna', path: '/' },
   { naziv: 'Usluge', path: '/usluge/' },
@@ -25,7 +26,7 @@ const putanja = [
 
 <BaseLayout
   title="Podopolagački radovi"
-  description="Ugradnja podnih obloga za poslovne i javne objekte: priprema podloge, PVC, LVT, linoleum, guma, tepisi, laminat, dupli podovi, epoksid i završni radovi."
+  description="Ugradnja podnih obloga za poslovne i javne objekte: priprema podloge, LVT, laminat, parket, PVC, linoleum, guma, tepisi, dupli podovi, lijevani sustavi i premazi."
   canonicalPath="/usluge/"
   jsonLd={[breadcrumbSchema(putanja)]}
 >
@@ -39,14 +40,14 @@ const putanja = [
   </header>
 
   <div class="wrap grupe">
-    {grupe.map(({ g, naziv, usluge }, i) => (
+    {grupe.map(({ g, naziv, stavke }, i) => (
       <section aria-labelledby={`g-${g}`}>
         <h2 id={`g-${g}`}><span aria-hidden="true">{i + 1}</span>{naziv}</h2>
         <ul>
-          {usluge.map((u) => (
+          {stavke.map((s) => (
             <li>
-              <a href={`/usluge/${u.id}/`}>{u.data.naslov}</a>
-              <p>{u.data.metaOpis}</p>
+              {s.slug ? <a href={`/usluge/${s.slug}/`}>{s.naziv}</a> : <span class="stavka">{s.naziv}</span>}
+              {s.opis ? <p>{s.opis}</p> : null}
             </li>
           ))}
         </ul>
@@ -71,6 +72,7 @@ const putanja = [
   ul { grid-column: 5 / span 8; list-style: none; margin: 0; padding: 0; }
   li + li { margin-top: 1.25rem; }
   li a { font-size: 1.35rem; font-weight: 800; font-stretch: 85%; color: inherit; text-decoration-line: underline; text-decoration-color: var(--primary); text-underline-offset: 5px; text-decoration-thickness: 2px; }
+  .stavka { font-size: 1.35rem; font-weight: 800; font-stretch: 85%; }
   li p { margin: 0.25rem 0 0; max-width: 40em; }
   @media (max-width: 900px) {
     section { grid-template-columns: minmax(0, 1fr); }

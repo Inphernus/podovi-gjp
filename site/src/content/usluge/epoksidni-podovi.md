@@ -2,7 +2,7 @@
 naslov: Epoksidni podovi
 h1: Epoksidni pod i poliuretanski podni sustavi
 metaOpis: Samolijevni epoksidni podovi i poliuretanski premazi za proizvodnju, skladišta i garaže. Puna priprema podloge, dva prajmera i sanacija pukotina.
-grupa: epoksid
+grupa: lijevani
 redoslijed: 12
 fokus: true
 kljucneRijeci:

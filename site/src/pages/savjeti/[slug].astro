@@ -5,8 +5,10 @@ import Breadcrumbs from '../../components/astro/Breadcrumbs.astro';
 import Faq from '../../components/astro/Faq.astro';
 import CtaTraka from '../../components/astro/CtaTraka.astro';
 import { articleSchema, breadcrumbSchema } from '../../lib/schema';
+import { SAVJETI_JAVNI } from '../../lib/vidljivost';
 
 export async function getStaticPaths() {
+  if (!SAVJETI_JAVNI) return [];
   const savjeti = await getCollection('savjeti');
   const usluge = await getCollection('usluge');
   return savjeti.map((s) => ({ params: { slug: s.id }, props: { savjet: s, usluge } }));

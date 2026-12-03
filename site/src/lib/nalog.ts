@@ -7,7 +7,8 @@ export type StepId = 'objekt' | 'obloga' | 'raspored' | 'povrsina' | 'podloga' |
 
 export type FieldName =
   | 'objekt' | 'obloga' | 'raspored' | 'povrsina' | 'podloga' | 'niveliranje' | 'starost-estriha' | 'podno-grijanje'
-  | 'lokacija' | 'kat' | 'dizalo' | 'pocetak' | 'ime' | 'tvrtka' | 'email' | 'telefon' | 'napomena' | 'privola';
+  | 'lokacija' | 'kat' | 'dizalo' | 'pocetak' | 'osoba' | 'ime' | 'tvrtka' | 'oib' | 'kontakt-osoba' | 'adresa'
+  | 'email' | 'telefon' | 'napomena' | 'privola';
 
 export type Answers = Partial<Record<FieldName, string>>;
 
@@ -22,6 +23,9 @@ export type Polje = {
   opcije?: readonly Opcija[];
   obavezno: boolean;
   autocomplete?: string;
+  inputmode?: 'numeric';
+  /** Polje se prikazuje (i provjerava i šalje) samo za ovu vrstu osobe. */
+  za?: 'privatna' | 'pravna';
 };
 
 export type Korak = { id: StepId; pitanje: string; napomena?: string; polja: Polje[] };
@@ -149,8 +153,18 @@ export const STEPS: Korak[] = [
     id: 'kontakt',
     pitanje: 'Kome šaljemo ponudu?',
     polja: [
-      { name: 'ime', label: 'Ime i prezime', tip: 'tekst', obavezno: true, autocomplete: 'name' },
-      { name: 'tvrtka', label: 'Naziv tvrtke (neobavezno)', tip: 'tekst', obavezno: false, autocomplete: 'organization' },
+      {
+        name: 'osoba', label: 'Ponudu šaljemo', tip: 'izbor', obavezno: true,
+        opcije: [
+          { value: 'privatna', label: 'Privatnoj osobi' },
+          { value: 'pravna', label: 'Pravnoj osobi (tvrtki)' },
+        ],
+      },
+      { name: 'ime', label: 'Ime i prezime', tip: 'tekst', obavezno: true, autocomplete: 'name', za: 'privatna' },
+      { name: 'tvrtka', label: 'Naziv tvrtke', tip: 'tekst', obavezno: true, autocomplete: 'organization', za: 'pravna' },
+      { name: 'oib', label: 'OIB tvrtke', tip: 'tekst', obavezno: true, autocomplete: 'off', inputmode: 'numeric', za: 'pravna' },
+      { name: 'kontakt-osoba', label: 'Kontakt osoba (neobavezno)', tip: 'tekst', obavezno: false, autocomplete: 'name', za: 'pravna' },
+      { name: 'adresa', label: 'Adresa', tip: 'tekst', obavezno: true, autocomplete: 'street-address' },
       { name: 'email', label: 'E-mail', tip: 'email', obavezno: true, autocomplete: 'email' },
       { name: 'telefon', label: 'Broj telefona', tip: 'tel', obavezno: true, autocomplete: 'tel' },
       { name: 'napomena', label: 'Napomena (neobavezno)', tip: 'textarea', obavezno: false },
@@ -166,7 +180,7 @@ const STORAGE_KEY = 'gjp-radni-nalog';
 const korak = (id: StepId) => STEPS.find((s) => s.id === id)!;
 const SVA_POLJA = STEPS.flatMap((s) => s.polja);
 const IMENA = new Set<string>(SVA_POLJA.map((p) => p.name));
-const RASPORED_ZA = new Set(['lvt', 'laminat']);
+const RASPORED_ZA = new Set(['lvt', 'laminat', 'parket']);
 
 export function visibleSteps(a: Answers): StepId[] {
   return STEPS.map((s) => s.id).filter((id) => id !== 'raspored' || RASPORED_ZA.has(a.obloga ?? ''));
@@ -197,8 +211,25 @@ export function prefillFromQuery(params: URLSearchParams): Answers {
 const TELEFON = /^(0\d{8,9}|(\+|00)\d{8,15})$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+// OIB: 11 znamenki, kontrolna znamenka po ISO 7064, MOD 11,10
+const oibIspravan = (oib: string) => {
+  if (!/^\d{11}$/.test(oib)) return false;
+  let a = 10;
+  for (let i = 0; i < 10; i++) {
+    a = (a + Number(oib[i])) % 10 || 10;
+    a = (a * 2) % 11;
+  }
+  return (11 - a) % 10 === Number(oib[10]);
+};
+
+/** Polje je vidljivo ako nije vezano za vrstu osobe ili je odabrana baš ta vrsta. */
+export const poljeVidljivo = (p: Polje, a: Answers) => !p.za || a.osoba === p.za;
+
 const PORUKA: Partial<Record<FieldName, string>> = {
   ime: 'Upišite ime i prezime.',
+  tvrtka: 'Upišite naziv tvrtke.',
+  oib: 'Upišite OIB tvrtke.',
+  adresa: 'Upišite adresu.',
   email: 'Upišite ispravnu e-mail adresu.',
   telefon: 'Upišite broj telefona, npr. 091 234 5678.',
   privola: 'Potrebna je privola za obradu podataka.',
@@ -208,6 +239,7 @@ const PORUKA: Partial<Record<FieldName, string>> = {
 export function validateStep(step: StepId, a: Answers, prilog?: File | null): Partial<Record<FieldName | 'prilog', string>> {
   const greske: Partial<Record<FieldName | 'prilog', string>> = {};
   for (const p of korak(step).polja) {
+    if (!poljeVidljivo(p, a)) continue;
     const v = (a[p.name] ?? '').trim();
     if (p.obavezno && !v) {
       greske[p.name] = p.tip === 'izbor' ? 'Odaberite jedan odgovor.' : PORUKA[p.name] ?? 'Ovo polje je obavezno.';
@@ -215,6 +247,7 @@ export function validateStep(step: StepId, a: Answers, prilog?: File | null): Pa
     }
     if (p.name === 'email' && v && !EMAIL.test(v)) greske.email = PORUKA.email;
     if (p.name === 'telefon' && v && !TELEFON.test(v.replace(/[\s/\-()]/g, ''))) greske.telefon = PORUKA.telefon;
+    if (p.name === 'oib' && v && !oibIspravan(v)) greske.oib = 'OIB nije ispravan. Provjerite 11 znamenki.';
   }
   if (step === 'kontakt' && prilog) {
     const ext = prilog.name.split('.').pop()?.toLowerCase() ?? '';
@@ -234,7 +267,7 @@ export function toFormData(a: Answers, prilog?: File | null): FormData {
   for (const id of visibleSteps(a)) {
     for (const p of korak(id).polja) {
       const v = a[p.name];
-      if (v) fd.append(p.name, v);
+      if (v && poljeVidljivo(p, a)) fd.append(p.name, v.trim());
     }
   }
   if (prilog) fd.append('prilog', prilog);

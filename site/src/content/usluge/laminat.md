@@ -1,9 +1,9 @@
 ---
 naslov: Laminat
 h1: Ugradnja laminata u objekte i hotelske sobe
-metaOpis: Ugradnja laminata u plivajućoj izvedbi s podlogom, coklama i prijelaznim profilima. Za hotelske sobe i objekte s određenim proračunom.
-grupa: laminat
-redoslijed: 10
+metaOpis: Ugradnja laminata u plivajućoj izvedbi s podlogom, coklama i prijelaznim profilima. Za hotelske sobe i objekte s ograničenim proračunom.
+grupa: ploce
+redoslijed: 2
 fokus: false
 kljucneRijeci:
   - postavljanje laminata
