@@ -49,3 +49,10 @@ test('impressum sadrži registarske podatke društva', async ({ page }) => {
     await expect(main).toContainText(t);
   }
 });
+
+test('podnožje navodi izradu weba (Inpherna) s poveznicom na inpherna.com', async ({ page }) => {
+  await page.goto('/');
+  const a = page.locator('footer [data-izrada]');
+  await expect(a).toHaveText('Inpherna');
+  await expect(a).toHaveAttribute('href', 'https://inpherna.com');
+});

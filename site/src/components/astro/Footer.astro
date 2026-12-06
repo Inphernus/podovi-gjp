@@ -78,6 +78,7 @@ const podaci = [
           <a href={`mailto:${site.email}`}>{site.email}</a>
           <a href={tel}>{site.telefon}</a>
         </p>
+        <p class="izrada">Izrada weba: <a href="https://inpherna.com" target="_blank" rel="noopener" data-izrada>Inpherna</a></p>
       </div>
     </div>
   </div>
@@ -129,6 +130,9 @@ const podaci = [
   .dno p { margin: 0; }
   .kontakt { display: flex; gap: 1.25rem; }
   .kontakt a { color: var(--crna); text-decoration: none; font-weight: 500; }
+  .izrada { flex-basis: 100%; }
+  .izrada a { color: var(--crna); font-weight: 600; text-decoration: underline; text-decoration-color: var(--hrast); text-underline-offset: 4px; }
+  .izrada a:hover { color: var(--hrast); }
   .kontakt a:hover { text-decoration: underline; text-decoration-color: var(--hrast); text-underline-offset: 4px; }
 
   @media (max-width: 1000px) {

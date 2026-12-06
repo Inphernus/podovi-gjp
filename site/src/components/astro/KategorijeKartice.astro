@@ -24,7 +24,7 @@ const kartice = await Promise.all(
 );
 ---
 
-<div class="kk" data-usluge-ostale data-kk>
+<div class="kk pod pod-riblja" data-usluge-ostale data-kk>
   <div class="kk-pozornica">
     <div class="wrap kk-glava">
       <p class="kk-naslov" id="kk-naslov" role="heading" aria-level="3">Sve što izvodimo</p>
@@ -140,7 +140,8 @@ const kartice = await Promise.all(
 </script>
 
 <style>
-  .kk { position: relative; margin-top: var(--sekcija); }
+  /* Vlastita podloga (riblja kost) prekriva chevron roditeljske sekcije usluga */
+  .kk { position: relative; margin-top: var(--sekcija); background: var(--gips); }
   .kk-pozornica { padding-block: 1rem 0.5rem; }
   .kk.vodeno .kk-pozornica {
     position: sticky; top: 0; height: 100vh; min-height: 640px; overflow: hidden;

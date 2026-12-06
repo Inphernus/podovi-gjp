@@ -70,10 +70,17 @@ const svg = renderPresjekSvg(SLOJEVI);
     const vrh = () => stage.getBoundingClientRect().top + scrollY;
     const raspon = () => stage.offsetHeight - innerHeight;
 
+    const lista = root.querySelector<HTMLElement>('.layer-list')!;
     const postavi = (id: string) => {
       if (id === trenutni) return;
       trenutni = id;
       aktiviraj(id);
+      // Mobitel: vodoravna traka slojeva drži aktivni sloj u vidu (samo vodoravno, stranica se ne pomiče)
+      if (lista.scrollWidth > lista.clientWidth) {
+        const b = root.querySelector<HTMLElement>(`#tab-${id}`)!.parentElement!;
+        const glatko = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        lista.scrollTo({ left: b.offsetLeft - (lista.clientWidth - b.offsetWidth) / 2, behavior: glatko ? 'smooth' : 'instant' });
+      }
     };
     const prema = (id: string) => {
       postavi(id);
@@ -185,13 +192,47 @@ const svg = renderPresjekSvg(SLOJEVI);
     .stage-inner { position: static; height: auto; padding-block: 3rem 5rem; }
   }
 
+  /* Mobitel: presjek gore ostaje ljepljiv, ispod je vodoravna traka slojeva (tap) i opis.
+     Skrol kroz pozornicu (7 × 55svh) mijenja sloj po sloj, isto kao na desktopu. */
   @media (max-width: 900px) {
     .intro, .stage-inner { grid-template-columns: minmax(0, 1fr); }
     .intro h2, .intro p, .left, .stack { grid-column: 1; }
-    .stage { height: auto; }
-    .stage-inner { position: static; height: auto; min-height: 0; padding-block: 1rem 4rem; }
-    .stack { order: -1; }
-    .layer-btn { grid-template-columns: 5.5rem 1fr; }
+    .intro { padding-bottom: 0; }
+    .stage { height: 385svh; }
+    .stage-inner {
+      height: 100svh; min-height: 0; padding-block: 0.75rem 1rem;
+      grid-template-rows: auto auto; align-items: start; align-content: center; gap: 1rem;
+    }
+    .stack { order: -1; display: flex; justify-content: center; }
+    .stack :global(svg) { width: auto; max-width: 100%; max-height: 42svh; }
+    .left { min-width: 0; }
+    .layer-list {
+      display: flex; gap: 0.4rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+      padding: 0.25rem 1rem 0.5rem; margin-inline: -1rem; scroll-padding-inline: 1rem;
+    }
+    .layer-list::-webkit-scrollbar { display: none; }
+    .layer-list::before { display: none; }
+    .layer-list li { flex: 0 0 auto; }
+    .layer-btn {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; width: auto;
+      min-height: 48px; padding: 0.45rem 0.9rem; border-radius: 0.9rem;
+      background: rgb(239 239 236 / 0.06); box-shadow: inset 0 0 0 1px rgb(239 239 236 / 0.14);
+      transition: background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .layer-btn::before { display: none; }
+    .layer-btn[aria-selected='true'] { background: rgb(239 239 236 / 0.12); box-shadow: inset 0 0 0 1.5px var(--primary); }
+    .depth { font-size: 0.75rem; }
+    .name { font-size: 0.95rem; white-space: nowrap; }
+    .detail { margin-top: 1rem; }
     .js .detail { min-height: 0; }
+    .big { font-size: 2.6rem; margin-bottom: 0.25rem; }
+    .detail h3 { font-size: 1.3rem; }
+    .detail p { font-size: 0.95rem; line-height: 1.5; }
   }
+  /* Niski ekrani i smanjeno kretanje: bez ljepljive pozornice, slojevi se biraju tapom */
+  @media (max-width: 900px) and (max-height: 600px), (max-width: 900px) and (prefers-reduced-motion: reduce) {
+    .stage { height: auto; }
+    .stage-inner { position: static; height: auto; padding-block: 1rem 4rem; }
+  }
+  .presjek:not(.js) .layer-list { flex-direction: column; }
 </style>

@@ -10,7 +10,7 @@ const { pitanja, naslov = 'Česta pitanja' } = Astro.props;
 const ld = jsonLdString(faqSchema(pitanja));
 ---
 
-<section class="faq" aria-labelledby="faq-naslov" data-faq>
+<section class="faq pod pod-daska-okomito" aria-labelledby="faq-naslov" data-faq>
   <div class="wrap grid">
     <h2 id="faq-naslov" data-reveal>{naslov}</h2>
     <div class="list">
