@@ -46,9 +46,9 @@ test('kako radimo ima 6 koraka', async ({ page }) => {
   await expect(koraci.first()).toContainText('Uvid u gradilište');
 });
 
-test('FAQ ima 5 pitanja i jedan FAQPage JSON-LD', async ({ page }) => {
+test('FAQ ima 4 pitanja i jedan FAQPage JSON-LD', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('[data-faq] details')).toHaveCount(5);
+  await expect(page.locator('[data-faq] details')).toHaveCount(4);
   const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
   expect(ld.filter((t) => t.includes('"FAQPage"'))).toHaveLength(1);
 });

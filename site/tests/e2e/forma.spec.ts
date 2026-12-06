@@ -17,7 +17,7 @@ const presretni = async (page: Page, status = 200) => {
 const doKontakta = async (page: Page) => {
   await odaberi(page, 'Vrsta objekta', 'Hotel, turistički ili ugostiteljski objekt');
   await page.getByRole('button', { name: 'Dalje' }).click();
-  await odaberi(page, 'Vrsta obloge', 'LVT vinil ploče i daske');
+  await odaberi(page, 'Vrsta obloge', 'Vinil ploče');
   await page.getByRole('button', { name: 'Dalje' }).click();
   await odaberi(page, 'Raspored', 'Riblja kost');
   await page.getByRole('button', { name: 'Dalje' }).click();
@@ -64,7 +64,7 @@ test('puni tok šalje radni nalog i vodi na zahvalnu stranicu', async ({ page })
 test('PVC u roli preskače raspored i ne broji ga u napretku', async ({ page }) => {
   await odaberi(page, 'Vrsta objekta', 'Zdravstvena ustanova');
   await page.getByRole('button', { name: 'Dalje' }).click();
-  await odaberi(page, 'Vrsta obloge', 'PVC / vinil u roli');
+  await odaberi(page, 'Vrsta obloge', 'PVC rola');
   await page.getByRole('button', { name: 'Dalje' }).click();
   await expect(page.getByRole('heading', { name: 'Kolika je približna površina?' })).toBeVisible();
   await expect(page.getByText('Korak 3 od 7')).toBeVisible();

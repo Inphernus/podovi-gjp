@@ -28,9 +28,10 @@ test('hover gumb se na hoveru puni (točka se širi do pune širine) bez promjen
   expect((await g.boundingBox())!.width).toBe(sirina);
 });
 
-test('sekundarni gumb i slanje forme nisu hover gumb', async ({ page }) => {
+test('hero ima samo gumb Zatraži ponudu (Pogledaj reference maknut 6. 12. 2026.)', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.hero a.btn-secondary')).not.toHaveClass(/hover-gumb/);
+  await expect(page.locator('.hero .actions a')).toHaveCount(1);
+  await expect(page.locator('.hero a[href="/reference/"]')).toHaveCount(0);
 });
 
 test('na hoveru su tekst i strelica centrirani u gumbu', async ({ page }) => {

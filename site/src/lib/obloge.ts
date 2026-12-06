@@ -1,10 +1,10 @@
 // Vrste obloge (korak 2 forme) i veza stranice usluge → unaprijed odabrana obloga u formi.
 // Redom kao kategorije usluga (lib/kategorije.ts).
 export const OBLOGE = [
-  { value: 'lvt', label: 'LVT vinil ploče i daske' },
+  { value: 'lvt', label: 'Vinil ploče' },
   { value: 'laminat', label: 'Laminat' },
   { value: 'parket', label: 'Gotovi parket' },
-  { value: 'pvc-rola', label: 'PVC / vinil u roli' },
+  { value: 'pvc-rola', label: 'PVC rola' },
   { value: 'linoleum', label: 'Linoleum' },
   { value: 'guma', label: 'Gumeni pod' },
   { value: 'pleteni-pvc', label: 'Pleteni PVC' },
