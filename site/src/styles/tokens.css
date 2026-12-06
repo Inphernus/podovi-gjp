@@ -103,6 +103,38 @@
   }
 }
 
+/* ---------- Paneli (premium v2): zaobljene plohe s malim rubom do ekrana, izmjenjuju se s pozadinom ---------- */
+:root {
+  --rub: clamp(0.5rem, 1vw, 0.75rem);
+  --radijus: clamp(1.25rem, 2vw, 1.75rem);
+  --sekcija: clamp(3.5rem, 6.5vw, 6rem);
+  --h2: clamp(2.1rem, 4.2vw, 3.5rem);
+}
+.panel {
+  margin: var(--rub) var(--rub) 0;
+  border-radius: var(--radijus);
+  overflow: clip;
+}
+.panel-bijeli { background: #fff; }
+.panel-tamni { background: var(--wenge); }
+.sekcija { padding-block: var(--sekcija); }
+.nadnaslov { margin: 0 0 0.9rem; font-size: 0.95rem; font-weight: 600; color: var(--hrast); }
+.dark-section .nadnaslov { color: var(--hrast-svijetli); }
+
+/* ---------- Otkrivanje pri skrolanju (BaseLayout dodaje .js-reveal samo s JS-om i bez smanjenog kretanja) ---------- */
+.js-reveal [data-reveal] {
+  opacity: 0; transform: translateY(28px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s);
+}
+.js-reveal [data-reveal='slika'] {
+  opacity: 1; transform: none; clip-path: inset(10% 8% 10% 8% round var(--radijus));
+  transition: clip-path 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s);
+}
+.js-reveal [data-reveal='slika'] img { transform: scale(1.18); transition: transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s); }
+.js-reveal [data-reveal].vidljivo { opacity: 1; transform: none; }
+.js-reveal [data-reveal='slika'].vidljivo { clip-path: inset(0 round var(--radijus)); }
+.js-reveal [data-reveal='slika'].vidljivo img { transform: none; }
+
 .wrap {
   max-width: 1360px;
   margin-inline: auto;

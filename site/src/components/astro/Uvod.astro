@@ -1,0 +1,68 @@
+---
+// Uvod naslovne: fotka pripreme (ljepilo na podlozi) uz tekst o načinu rada. Tekst je sažetak stranice O nama.
+import { getImage } from 'astro:assets';
+import ljepilo from '../../assets/hero/ljepilo.jpg';
+
+const img = await getImage({ src: ljepilo, widths: [480, 760, 1100], format: 'webp', quality: 74 });
+const cinjenice = [
+  { naslov: 'Mjerenje vlage u estrihu', tekst: 'CM metodom, prije svakog polaganja' },
+  { naslov: 'Provjera ravnosti podloge', tekst: 'i točna potrošnja nivelir mase' },
+  { naslov: 'Materijali po uputi proizvođača', tekst: 'nivelir mase i ljepila koja on propisuje' },
+  { naslov: 'Stanovi, kuće i veliki objekti', tekst: 'diljem Hrvatske, uključujući otoke' },
+];
+---
+
+<section class="uvod" aria-labelledby="uvod-naslov" data-uvod>
+  <div class="wrap grid sekcija">
+    <figure class="slika" data-reveal="slika">
+      <img src={img.src} srcset={img.srcSet.attribute} sizes="(max-width: 900px) 92vw, 40vw"
+        alt="Ljepilo nanešeno nazubljenom gletericom na pripremljenu podlogu, prije polaganja vinila"
+        loading="lazy" decoding="async" width="1100" height="1467" />
+      <figcaption>Ljepilo na niveliranoj podlozi, korak prije polaganja</figcaption>
+    </figure>
+    <div class="text">
+      <p class="nadnaslov" data-reveal>O nama</p>
+      <h2 id="uvod-naslov" data-reveal style="--d:0.05s">Dobar pod počinje prije prve daske.</h2>
+      <p class="lead" data-reveal style="--d:0.1s">
+        Kvaliteta završne obloge najvećim dijelom ovisi o pripremi podloge i poštivanju procedura struke. Zato prvo
+        mjerimo, pa tek onda polažemo.
+      </p>
+      <ul>
+        {cinjenice.map((c, i) => (
+          <li data-reveal style={`--d:${0.15 + i * 0.06}s`}>
+            <strong>{c.naslov}</strong>
+            <span>{c.tekst}</span>
+          </li>
+        ))}
+      </ul>
+      <a class="link" href="/o-nama/" data-reveal style="--d:0.4s">Više o nama</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+  .slika { grid-column: 1 / span 5; margin: 0; position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radijus); background: var(--wenge); }
+  .slika img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  figcaption {
+    position: absolute; left: 1rem; bottom: 1rem; right: 1rem; width: fit-content;
+    padding: 0.45rem 0.8rem; border-radius: 9999px; background: rgb(239 239 236 / 0.92);
+    font-size: 0.85rem; font-weight: 600; line-height: 1.3;
+  }
+  .text { grid-column: 7 / span 6; }
+  h2 { margin: 0 0 1.25rem; font-size: var(--h2); }
+  .lead { margin: 0 0 2rem; max-width: 34em; font-size: 1.15rem; line-height: 1.55; }
+  ul { list-style: none; margin: 0 0 2rem; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; }
+  li { padding: 0.9rem 0; border-top: 1px solid var(--border); display: grid; gap: 0.15rem; }
+  strong { font-weight: 700; line-height: 1.3; }
+  li span { font-size: 0.95rem; color: var(--muted-foreground); line-height: 1.4; }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .slika, .text { grid-column: 1; }
+    .slika { aspect-ratio: 4 / 3; }
+  }
+  @media (max-width: 520px) {
+    ul { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

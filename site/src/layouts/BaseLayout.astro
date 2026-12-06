@@ -26,6 +26,10 @@ const props = Astro.props;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <script is:inline>
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        document.documentElement.classList.add('js-reveal');
+    </script>
   </head>
   <body>
     <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -34,5 +38,22 @@ const props = Astro.props;
       <slot />
     </main>
     <Footer />
+    <script>
+      // Otkrivanje pri skrolanju: element dobiva .vidljivo kad uđe u ekran (ili je već iznad njega).
+      if (document.documentElement.classList.contains('js-reveal')) {
+        const io = new IntersectionObserver(
+          (unosi) => {
+            for (const u of unosi) {
+              if (u.isIntersecting || u.boundingClientRect.top < 0) {
+                u.target.classList.add('vidljivo');
+                io.unobserve(u.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+        );
+        document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+      }
+    </script>
   </body>
 </html>

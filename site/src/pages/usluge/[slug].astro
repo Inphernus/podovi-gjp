@@ -1,12 +1,26 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { getImage } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/astro/Breadcrumbs.astro';
 import Faq from '../../components/astro/Faq.astro';
 import CtaTraka from '../../components/astro/CtaTraka.astro';
 import ReferenceSekcija from '../../components/astro/ReferenceSekcija.astro';
+import HoverGumb from '../../components/ui/HoverGumb.astro';
 import { serviceSchema, breadcrumbSchema } from '../../lib/schema';
 import { ponudaHref } from '../../lib/obloge';
+import { UZORCI, UZORCI_PO_USLUZI, renderUzorakSvg } from '../../lib/uzorci';
+import { site } from '../../lib/site';
+import lvt from '../../assets/kategorije/lvt-chevron.jpg';
+import lvtU from '../../assets/kategorije/lvt-chevron-uspravno.jpg';
+import tepih from '../../assets/kategorije/tepih-ploce.jpg';
+import tepihU from '../../assets/kategorije/tepih-ploce-uspravno.jpg';
+import pvc from '../../assets/kategorije/pvc-rola.jpg';
+import pvcU from '../../assets/kategorije/pvc-rola-uspravno.jpg';
+import epoksi from '../../assets/kategorije/epoksi.jpg';
+import epoksiU from '../../assets/kategorije/epoksi-uspravno.jpg';
+import gotovPod from '../../assets/hero/gotov-pod.jpg';
+import ljepilo from '../../assets/hero/ljepilo.jpg';
 
 export async function getStaticPaths() {
   const usluge = await getCollection('usluge');
@@ -23,27 +37,81 @@ const putanja = [
 ];
 const srodne = d.srodne.map((s) => sve.find((u) => u.id === s)!).filter(Boolean);
 const jsonLd = [serviceSchema({ naslov: d.naslov, kratakOdgovor: d.kratakOdgovor, slug: usluga.id }), breadcrumbSchema(putanja)];
+
+// Naslovna fotka usluge: tekstura klijenta po skupini materijala (široka za desktop, uspravna za mobitel)
+type Par = { siroka: ImageMetadata; uspravna: ImageMetadata; alt: string };
+const LVT: Par = { siroka: lvt, uspravna: lvtU, alt: 'Vinilne daske složene u uzorak chevron, topli ton hrasta' };
+const TEPIH: Par = { siroka: tepih, uspravna: tepihU, alt: 'Sive tepih ploče položene naizmjenično' };
+const PVC: Par = { siroka: pvc, uspravna: pvcU, alt: 'Svijetlosivi PVC pod s uzorkom terazza' };
+const EPOKSI: Par = { siroka: epoksi, uspravna: epoksiU, alt: 'Sjajni sivi epoksidni pod u kojem se zrcale svjetla' };
+const GOTOV: Par = { siroka: gotovPod, uspravna: gotovPod, alt: 'Gotov pod s teksturom hrasta, snimljen nisko uz pod' };
+const PRIPREMA: Par = { siroka: ljepilo, uspravna: ljepilo, alt: 'Ljepilo nanešeno nazubljenom gletericom na pripremljenu podlogu' };
+const FOTKE: Record<string, Par> = {
+  'lvt-vinil': LVT, laminat: GOTOV, 'zavrsni-radovi': GOTOV,
+  'tepih-ploce': TEPIH, 'tepih-u-roli': TEPIH, 'tepih-na-gripere': TEPIH, 'dupli-podovi': TEPIH,
+  'pvc-podovi': PVC, linoleum: PVC, 'pleteni-pvc': PVC, 'gumeni-podovi': PVC,
+  'epoksidni-podovi': EPOKSI, 'priprema-podloge': PRIPREMA,
+};
+const par = FOTKE[usluga.id] ?? GOTOV;
+const siroka = await getImage({ src: par.siroka, widths: [800, 1300, 2000], format: 'webp', quality: 72 });
+const uspravna = await getImage({ src: par.uspravna, widths: [400, 667], format: 'webp', quality: 72 });
+const uzorci = (UZORCI_PO_USLUZI[usluga.id] ?? []).map((id) => ({ ...UZORCI[id], svg: renderUzorakSvg(id) }));
+const tel = `tel:${site.telefon.replace(/\s/g, '')}`;
 ---
 
 <BaseLayout title={d.naslov} description={d.metaOpis} canonicalPath={`/usluge/${usluga.id}/`} jsonLd={jsonLd}>
   <Breadcrumbs items={putanja} />
 
   <article>
-    <header class="wrap head">
-      <h1>{d.h1}</h1>
-      <p class="lead">{d.kratakOdgovor}</p>
+    <header class="naslovna" data-usluga-hero>
+      <picture>
+        <source media="(max-width: 640px)" srcset={uspravna.srcSet.attribute} sizes="98vw" />
+        <img src={siroka.src} srcset={siroka.srcSet.attribute} sizes="(max-width: 1400px) 98vw, 1380px" alt={par.alt}
+          fetchpriority="high" decoding="async" />
+      </picture>
+      <span class="zastor" aria-hidden="true"></span>
+      <div class="wrap naslovna-tekst">
+        <h1>{d.h1}</h1>
+      </div>
     </header>
 
-    <div class="wrap body">
-      <div class="prose"><Content /></div>
+    <div class="wrap tijelo">
+      <div class="glavno">
+        <p class="lead" data-reveal>{d.kratakOdgovor}</p>
+        <div class="prose"><Content /></div>
+      </div>
+      <aside class="strana" aria-label="Upit za ovu uslugu">
+        <div class="kartica">
+          <p class="kartica-naslov">Planirate novi pod?</p>
+          <p>Pošaljite nam osnovne podatke o prostoru i dobit ćete ponudu u najkraćem mogućem roku.</p>
+          <HoverGumb href={ponudaHref(usluga.id)} tekst="Zatraži ponudu" />
+          <a class="tel" href={tel}>ili nazovite {site.telefon}</a>
+        </div>
+      </aside>
     </div>
 
+    {uzorci.length > 0 && (
+      <section class="wrap uzorci" aria-labelledby="uzorci-naslov" data-uzorci>
+        <h2 id="uzorci-naslov" data-reveal>Načini slaganja</h2>
+        <p class="uzorci-uvod" data-reveal style="--d:0.05s">Isti materijal, potpuno drugačiji prostor. Uzorak biramo zajedno s vama, prema prostoriji i svjetlu.</p>
+        <ul>
+          {uzorci.map((u, i) => (
+            <li data-reveal style={`--d:${0.08 * i}s`}>
+              <div class="uzorak" set:html={u.svg} />
+              <h3>{u.naziv}</h3>
+              <p>{u.opis}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
     <section class="wrap pn" aria-label="Prednosti i nedostaci">
-      <div>
+      <div class="pn-kartica" data-reveal>
         <h2>Prednosti</h2>
         <ul>{d.prednosti.map((p) => <li>{p}</li>)}</ul>
       </div>
-      <div>
+      <div class="pn-kartica" data-reveal style="--d:0.08s">
         <h2>Nedostaci</h2>
         <ul>{d.nedostaci.map((p) => <li>{p}</li>)}</ul>
       </div>
@@ -63,35 +131,69 @@ const jsonLd = [serviceSchema({ naslov: d.naslov, kratakOdgovor: d.kratakOdgovor
 </BaseLayout>
 
 <style>
-  .head {
-    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem;
-    padding-block: clamp(2rem, 5vw, 4rem) 2rem;
+  .naslovna {
+    position: relative; isolation: isolate; overflow: hidden;
+    margin: 0 var(--rub); border-radius: var(--radijus);
+    min-height: clamp(22rem, 52svh, 34rem); display: flex; align-items: flex-end;
+    background: var(--wenge); color: var(--gips);
   }
-  h1 { grid-column: 1 / span 9; margin: 0; font-size: clamp(2.6rem, 6.5vw, 5.6rem); font-stretch: 62%; }
-  .lead { grid-column: 1 / span 7; margin: 0; font-size: 1.3rem; line-height: 1.5; max-width: 36em; }
-  .body { padding-block: 1rem 3rem; }
+  .naslovna img {
+    position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover;
+    animation: hero-zum 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .zastor { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(20 16 13 / 0.9) 0%, rgb(20 16 13 / 0.5) 45%, rgb(20 16 13 / 0.1) 80%); }
+  .naslovna-tekst { width: 100%; padding-block: clamp(1.5rem, 4vw, 3rem); animation: blago-ulaz 0.9s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .meta { margin: 0 0 0.75rem; font-weight: 600; color: var(--hrast-svijetli); }
+  h1 { margin: 0; max-width: 18ch; font-size: clamp(2.5rem, 6vw, 5.2rem); font-stretch: 62%; line-height: 0.92; color: var(--gips); }
+  @keyframes hero-zum { from { transform: scale(1.08); } to { transform: scale(1); } }
+  @keyframes blago-ulaz { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+  .tijelo {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem clamp(1.5rem, 4vw, 4rem);
+    padding-block: var(--sekcija) 2rem;
+  }
+  .glavno { grid-column: 1 / span 7; }
+  .lead { margin: 0 0 2rem; font-size: clamp(1.2rem, 1.8vw, 1.45rem); line-height: 1.45; font-weight: 500; }
   .prose { max-width: 42em; }
   .prose :global(h2) { font-size: 1.9rem; font-stretch: 75%; margin: 2.5rem 0 0.75rem; line-height: 1.1; }
   .prose :global(p) { margin: 0 0 1rem; }
-  .pn {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 3rem;
-    padding-block: 2rem 1rem; border-top: 1px solid var(--border);
-  }
-  .pn h2 { font-size: 1.9rem; font-stretch: 75%; margin: 0 0 1rem; }
+  .strana { grid-column: 9 / span 4; }
+  .kartica { position: sticky; top: 1.5rem; padding: 1.75rem; border-radius: var(--radijus); background: #fff; }
+  .kartica-naslov { margin: 0 0 0.6rem; font-size: 1.6rem; font-weight: 800; font-stretch: 70%; line-height: 1.05; }
+  .kartica p:not(.kartica-naslov) { margin: 0 0 1.25rem; color: var(--muted-foreground); }
+  .tel { display: block; margin-top: 1rem; color: inherit; font-weight: 600; font-size: 0.95rem; }
+
+  .uzorci { padding-block: var(--sekcija) 1rem; }
+  .uzorci h2, .pn h2 { margin: 0 0 0.75rem; font-size: var(--h2); }
+  .uzorci-uvod { margin: 0 0 2rem; max-width: 36em; color: var(--muted-foreground); }
+  .uzorci ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(46%, 15rem), 1fr)); gap: clamp(0.6rem, 2vw, 1.25rem); }
+  .uzorci li { padding: 0.75rem 0.75rem 1.25rem; border-radius: var(--radijus); background: #fff; }
+  .uzorak { overflow: hidden; border-radius: calc(var(--radijus) - 0.5rem); aspect-ratio: 4 / 3; }
+  .uzorak :global(svg) { display: block; width: 100%; height: 100%; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .uzorci li:hover .uzorak :global(svg) { transform: scale(1.08); }
+  .uzorci h3 { margin: 1rem 0.5rem 0.3rem; font-size: 1.45rem; font-stretch: 75%; line-height: 1.1; }
+  .uzorci li p { margin: 0 0.5rem; font-size: 0.97rem; color: var(--muted-foreground); line-height: 1.45; }
+
+  .pn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; padding-block: var(--sekcija) 0; }
+  .pn-kartica { padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: var(--radijus); background: #fff; }
+  .pn h2 { font-size: 1.9rem; font-stretch: 75%; }
   .pn ul { margin: 0; padding: 0; list-style: none; }
   .pn li { padding: 0.75rem 0 0.75rem 1.5rem; border-top: 1px solid var(--border); position: relative; }
-  .pn div:first-child li::before, .pn div:last-child li::before {
-    position: absolute; left: 0; top: 0.75rem; font-weight: 800; color: var(--hrast);
-  }
-  .pn div:first-child li::before { content: '+'; }
-  .pn div:last-child li::before { content: '−'; color: var(--muted-foreground); }
-  .srodne { padding-block: 0 4rem; }
+  .pn-kartica li::before { position: absolute; left: 0; top: 0.75rem; font-weight: 800; color: var(--hrast); }
+  .pn-kartica:first-child li::before { content: '+'; }
+  .pn-kartica:last-child li::before { content: '−'; color: var(--muted-foreground); }
+  .srodne { padding-block: 0 var(--sekcija); }
   .srodne h2 { font-size: 1.9rem; font-stretch: 75%; margin: 0 0 1rem; }
-  .srodne ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
-  .srodne a { display: inline-block; padding-block: 0.5rem; font-weight: 700; color: inherit; text-decoration-line: underline; text-decoration-color: var(--primary); text-underline-offset: 5px; text-decoration-thickness: 2px; }
+  .srodne ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .srodne a {
+    display: inline-flex; align-items: center; min-height: 46px; padding: 0 1.15rem; border-radius: 9999px;
+    border: 1px solid var(--border); background: #fff; font-weight: 600; color: inherit; text-decoration: none;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  .srodne a:hover, .srodne a:focus-visible { background: var(--crna); color: var(--gips); }
   @media (max-width: 900px) {
-    .head { grid-template-columns: minmax(0, 1fr); }
-    h1, .lead { grid-column: 1; }
-    .pn { grid-template-columns: minmax(0, 1fr); }
+    .tijelo, .pn { grid-template-columns: minmax(0, 1fr); }
+    .glavno, .strana { grid-column: 1; }
+    .kartica { position: static; }
   }
 </style>

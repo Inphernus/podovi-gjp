@@ -62,8 +62,8 @@ const materijali: Materijal[] = [
 
 <section class="usluge" aria-labelledby="usluge-naslov">
   <div class="wrap head">
-    <h2 id="usluge-naslov">Usluge</h2>
-    <p>Četiri sustava koja radimo najčešće, a ispod njih sve što izvodimo, od pripreme podloge do završnih radova.</p>
+    <h2 id="usluge-naslov" data-reveal>Usluge</h2>
+    <p data-reveal style="--d:0.1s">Četiri sustava koja radimo najčešće, a ispod njih sve što izvodimo, od pripreme podloge do završnih radova.</p>
   </div>
   <div class="wrap" data-usluge-materijali>
     <MaterijaliKartice client:idle broj={materijali.length}>
@@ -87,7 +87,8 @@ const materijali: Materijal[] = [
       ))}
     </MaterijaliKartice>
   </div>
-  <div class="wrap ostale" data-usluge-ostale>
+  <div class="wrap"><div class="ostale" data-usluge-ostale>
+    <p class="ostale-naslov">Sve što izvodimo</p>
     {KATEGORIJE.map((k) => (
       <div>
         <h3>{k.naziv}</h3>
@@ -98,17 +99,19 @@ const materijali: Materijal[] = [
         </ul>
       </div>
     ))}
-  </div>
+  </div></div>
 </section>
 
 <style>
-  .usluge { padding-block: clamp(4rem, 8vw, 7rem); }
-  .head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem; }
-  .head h2 { grid-column: 1 / span 5; margin: 0; font-size: clamp(2.2rem, 4.5vw, 3.6rem); }
+  .usluge { padding-block: var(--sekcija); }
+  .head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
+  .head h2 { grid-column: 1 / span 5; margin: 0; font-size: var(--h2); }
   .head p { grid-column: 7 / span 6; margin: 0; align-self: end; max-width: 34em; }
   .ostale {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 2rem 1.5rem; margin-top: 3rem;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1.75rem 1.5rem; margin-top: 1.5rem;
+    padding: clamp(1.5rem, 3.5vw, 2.75rem); border-radius: var(--radijus); background: #fff;
   }
+  .ostale-naslov { grid-column: 1 / -1; margin: 0; font-size: clamp(1.6rem, 2.6vw, 2.2rem); font-weight: 800; font-stretch: 66%; line-height: 1; }
   h3 { margin: 0 0 0.5rem; font-size: 1rem; font-stretch: 100%; font-weight: 600; color: var(--muted-foreground); line-height: 1.3; }
   ul { list-style: none; margin: 0; padding: 0; }
   li a, li span {
