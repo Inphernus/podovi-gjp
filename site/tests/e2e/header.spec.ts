@@ -33,11 +33,13 @@ test.describe('desktop', () => {
     await expect(page.locator('header nav[aria-label="Glavna navigacija"] a[aria-current="page"]')).toHaveText('Usluge');
   });
 
-  test('svjetlo kruži po rubu (a uz smanjeno kretanje stoji)', async ({ page }) => {
+  test('header nema animacija (bez svjetla koje kruži, odsjaja ni tinjanja)', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('header .kruzi')).toHaveCSS('animation-name', 'kruzi');
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(page.locator('header .kruzi')).toHaveCSS('animation-name', 'none');
+    await expect(page.locator('header .kruzi, header .odsjaj')).toHaveCount(0);
+    const animirani = await page.locator('header[data-glava]').evaluate((h) =>
+      [h, ...h.querySelectorAll('*')].filter((e) => getComputedStyle(e).animationName !== 'none').map((e) => e.className),
+    );
+    expect(animirani).toEqual([]);
   });
 
   test('header ostaje vidljiv pri skrolanju i suzi se po širini, centriran', async ({ page }) => {

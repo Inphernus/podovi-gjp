@@ -1,6 +1,6 @@
 ---
 // Plutajuća navigacija po uzoru na Framer „Nova Glow Navigation” (zahtjev klijenta 6. 12. 2026.):
-// tamna pilula, svjetlo koje kruži po rubu, sjaj iznad sredine, logo koji tinja i CTA s krugom i strelicom.
+// tamna pilula, mirni sjaj iznad sredine, logo s blagim sjajem (bez animacija, zahtjev klijenta 6. 12. 2026.) i CTA s krugom i strelicom.
 // Na mobitelu se ista pilula proširi u karticu s poveznicama i CTA-om preko cijele širine. Samo CSS i mali skript, bez islanda.
 import logo from '../../../public/logo.svg?raw';
 import { site } from '../../lib/site';
@@ -35,7 +35,6 @@ const strelica =
 
 <header class="glava" data-glava>
   <div class="okvir">
-    <span class="kruzi" aria-hidden="true"></span>
     <div class="pilula">
       <span class="sjaj-crta" aria-hidden="true"></span>
       <div class="red">
@@ -139,12 +138,6 @@ const strelica =
   }
   /* Pri skrolu se pilula suzi, ostaje centrirana (samo desktop; na mobitelu je već uska) */
   @media (min-width: 900px) { .glava[data-skrolano] .okvir { max-width: 840px; } }
-  .kruzi {
-    position: absolute; left: 50%; top: 50%; z-index: -1; width: max(150%, 1500px); aspect-ratio: 1;
-    translate: -50% -50%;
-    background: conic-gradient(from 0deg, transparent 0deg, transparent 60deg, rgb(var(--sjaj) / 0.75) 78deg, var(--zar) 86deg, #fff 90deg, transparent 102deg, transparent 240deg, rgb(var(--sjaj) / 0.5) 262deg, var(--zar) 268deg, transparent 280deg);
-    animation: kruzi 7s linear infinite;
-  }
   .pilula {
     position: relative; overflow: hidden; border-radius: 31px;
     background: linear-gradient(rgb(43 36 32 / 0.96), rgb(22 18 15 / 0.96));
@@ -158,12 +151,11 @@ const strelica =
   .sjaj-gore {
     position: absolute; left: 50%; top: -9rem; z-index: -1; width: min(600px, 90vw); height: 15rem; translate: -50% 0;
     background: radial-gradient(50% 50%, rgb(var(--sjaj) / 0.42), transparent); pointer-events: none;
-    animation: disanje 5s ease-in-out infinite;
   }
 
   .red { position: relative; display: flex; align-items: center; gap: 1rem; height: 60px; padding: 0 0.5rem 0 1.25rem; }
 
-  .logo { display: block; width: 58px; flex: none; color: var(--gips); animation: tinja 4s ease-in-out infinite; }
+  .logo { display: block; width: 58px; flex: none; color: var(--gips); filter: drop-shadow(0 0 3px rgb(var(--sjaj) / 0.35)); }
   .logo :global(svg) { display: block; width: 100%; height: auto; }
 
   .glavna { position: absolute; left: 50%; translate: -50% 0; display: flex; gap: 0.25rem; }
@@ -227,15 +219,7 @@ const strelica =
     opacity: 1; transform: none; transition-delay: calc(0.08s + var(--i) * 0.04s);
   }
 
-  @keyframes kruzi { to { rotate: 360deg; } }
-  @keyframes disanje { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
-  @keyframes tinja {
-    0%, 100% { filter: drop-shadow(0 0 1.5px rgb(var(--sjaj) / 0.25)); }
-    50% { filter: drop-shadow(0 0 4px rgb(var(--sjaj) / 0.45)); }
-  }
-
-  /* Otvoren izbornik: bez svjetla koje kruži, pilula je puna */
-  .glava[data-otvoren] .kruzi { animation: none; opacity: 0; }
+  /* Otvoren izbornik: pilula je puna */
   .glava[data-otvoren] .pilula { background: linear-gradient(#2B2420, #17130F); }
 
   /* Pločice glavnih sustava u otvorenom izborniku */
@@ -277,8 +261,6 @@ const strelica =
     .mobilni { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .kruzi, .sjaj-gore, .logo { animation: none; }
     .okvir { transition: none; }
-    .logo { filter: drop-shadow(0 0 6px rgb(var(--sjaj) / 0.7)); }
   }
 </style>
