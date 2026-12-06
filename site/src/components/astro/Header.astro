@@ -109,21 +109,14 @@ const strelica =
     });
     matchMedia('(min-width: 900px)').addEventListener('change', () => postavi(false));
 
-    // Skriva se pri skrolanju prema dolje, vraća se pri skrolanju gore
-    let zadnji = scrollY;
+    // Header je uvijek vidljiv (sticky); nakon početka skrola pilula se suzi prema sredini
     let ceka = false;
+    const skrolano = () => glava.toggleAttribute('data-skrolano', scrollY > 40);
+    skrolano();
     addEventListener('scroll', () => {
       if (ceka) return;
       ceka = true;
-      requestAnimationFrame(() => {
-        ceka = false;
-        const y = scrollY;
-        const dolje = y > zadnji + 4 && y > 160;
-        if (dolje && !glava.hasAttribute('data-otvoren')) glava.setAttribute('data-skriven', '');
-        else if (y < zadnji - 4 || y <= 160) glava.removeAttribute('data-skriven');
-        glava.toggleAttribute('data-skrolano', y > 8);
-        zadnji = y;
-      });
+      requestAnimationFrame(() => { ceka = false; skrolano(); });
     }, { passive: true });
   }
 </script>
@@ -134,18 +127,18 @@ const strelica =
     --zar: #F3DDBA;
     position: sticky; top: 0; z-index: 50;
     padding: 0.75rem var(--rub) 0.5rem;
-    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-  .glava[data-skriven] { transform: translateY(-115%); }
-  .glava:focus-within { transform: none; }
 
   /* Okvir: 1 px razmaka kroz koji se vidi svjetlo što kruži (konusni gradijent koji se vrti) */
   .okvir {
     position: relative; isolation: isolate; overflow: hidden; clip-path: inset(0 round 32px);
     max-width: 1120px; margin-inline: auto; padding: 1px; border-radius: 32px;
+    transition: max-width 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
     background: rgb(var(--sjaj) / 0.16);
     box-shadow: 0 24px 60px -18px rgb(20 16 13 / 0.55), 0 10px 50px -10px rgb(var(--sjaj) / 0.35);
   }
+  /* Pri skrolu se pilula suzi, ostaje centrirana (samo desktop; na mobitelu je već uska) */
+  @media (min-width: 900px) { .glava[data-skrolano] .okvir { max-width: 840px; } }
   .kruzi {
     position: absolute; left: 50%; top: 50%; z-index: -1; width: max(150%, 1500px); aspect-ratio: 1;
     translate: -50% -50%;
@@ -285,6 +278,7 @@ const strelica =
   }
   @media (prefers-reduced-motion: reduce) {
     .kruzi, .sjaj-gore, .logo { animation: none; }
+    .okvir { transition: none; }
     .logo { filter: drop-shadow(0 0 6px rgb(var(--sjaj) / 0.7)); }
   }
 </style>

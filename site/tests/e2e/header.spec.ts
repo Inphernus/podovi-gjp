@@ -40,13 +40,23 @@ test.describe('desktop', () => {
     await expect(page.locator('header .kruzi')).toHaveCSS('animation-name', 'none');
   });
 
-  test('header se skriva pri skrolanju dolje i vraća pri skrolanju gore', async ({ page }) => {
+  test('header ostaje vidljiv pri skrolanju i suzi se po širini, centriran', async ({ page }) => {
     await page.goto('/');
     const header = page.locator('header[data-glava]');
-    await page.mouse.wheel(0, 900);
-    await expect(header).toHaveAttribute('data-skriven', '');
-    await page.mouse.wheel(0, -300);
-    await expect(header).not.toHaveAttribute('data-skriven', '');
+    const okvir = header.locator('.okvir');
+    const prije = (await okvir.boundingBox())!;
+    await page.mouse.wheel(0, 1200);
+    await expect(header).toHaveAttribute('data-skrolano', '');
+    await expect(okvir).toHaveCSS('max-width', '840px');
+    await page.waitForTimeout(700);
+    const poslije = (await okvir.boundingBox())!;
+    expect(poslije.y).toBeGreaterThanOrEqual(0);
+    expect(poslije.y).toBeLessThan(40);
+    expect(poslije.width).toBeLessThan(prije.width);
+    const vp = page.viewportSize()!;
+    expect(Math.abs(poslije.x + poslije.width / 2 - vp.width / 2)).toBeLessThan(2);
+    await page.mouse.wheel(0, -1200);
+    await expect(header).not.toHaveAttribute('data-skrolano', '');
   });
 });
 
