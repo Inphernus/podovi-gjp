@@ -4,6 +4,9 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # PRIVREMENO (6. 12. 2026.): pregledna verzija ide van s TODO-kum dok klijent ne pošalje telefon, e-mail i MBS.
+  # Obrisati ovaj red čim su podaci u src/lib/site.ts, da zaštita (scripts/placeholderi.mjs) opet radi.
+  DOPUSTI_TODO_KUM = "1"
 
 [[headers]]
   for = "/_astro/*"

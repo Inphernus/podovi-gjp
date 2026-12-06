@@ -18,13 +18,21 @@ async function procitajSve(dir) {
   return out;
 }
 
-/** Astro integracija: na Netlify produkcijskom deployu (CONTEXT=production) build pada ako ostane TODO-kum. */
+/**
+ * Provjera vrijedi samo na Netlify produkciji (CONTEXT=production). PRIVREMENO: DOPUSTI_TODO_KUM=1 je preskače
+ * da bi pregledna verzija za klijenta mogla ići van dok ne stignu telefon, e-mail i MBS (6. 12. 2026.).
+ * Ukloniti iz netlify.toml čim se upišu podaci.
+ * @param {Record<string, string | undefined>} env
+ */
+export const provjeraUkljucena = (env) => env.CONTEXT === 'production' && env.DOPUSTI_TODO_KUM !== '1';
+
+/** Astro integracija: na Netlify produkcijskom deployu build pada ako ostane TODO-kum. */
 export function zabraniPlaceholdere() {
   return {
     name: 'zabrani-placeholdere',
     hooks: {
       'astro:build:done': async ({ dir }) => {
-        if (process.env.CONTEXT !== 'production') return;
+        if (!provjeraUkljucena(process.env)) return;
         const root = fileURLToPath(dir);
         const nadjeno = nadjiPlaceholdere(await procitajSve(root));
         if (nadjeno.length) {
