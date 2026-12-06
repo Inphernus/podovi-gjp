@@ -14,7 +14,7 @@ const svg = renderPresjekSvg(SLOJEVI);
     </p>
   </div>
 
-  <div class="stage" data-raslojavanje-kraj="0.2">
+  <div class="stage" data-raslojavanje-kraj="0">
     <div class="wrap stage-inner">
       <div class="left">
         <ol class="layer-list" role="tablist" aria-label="Slojevi poda" aria-orientation="vertical">
@@ -58,8 +58,8 @@ const svg = renderPresjekSvg(SLOJEVI);
       clanci.forEach((a) => (a.hidden = a.id !== `sloj-${id}`));
       slojevi.forEach((g) => g.classList.toggle('is-active', g.dataset.id === id));
     };
-    // Skrol sloj po sloj: nakon raslojavanja (prvih KRAJ skrola pozornice) svaki od 7 segmenata
-    // aktivira jedan sloj. Radi samo dok je pozornica ljepljiva (desktop, bez smanjenog kretanja).
+    // Skrol sloj po sloj: svaki od 7 segmenata skrola pozornice aktivira jedan sloj (KRAJ = 0, presjek je
+    // uvijek raslojen, zahtjev klijenta 6. 12. 2026.). Radi samo dok je pozornica ljepljiva (desktop, bez smanjenog kretanja).
     const stage = root.querySelector<HTMLElement>('.stage')!;
     const inner = root.querySelector<HTMLElement>('.stage-inner')!;
     const KRAJ = Number(stage.dataset.raslojavanjeKraj);
@@ -122,8 +122,6 @@ const svg = renderPresjekSvg(SLOJEVI);
 </script>
 
 <style>
-  @property --gap { syntax: '<length>'; inherits: true; initial-value: 0px; }
-
   .presjek { margin-top: 1rem; }
   .intro {
     display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem;
@@ -132,8 +130,8 @@ const svg = renderPresjekSvg(SLOJEVI);
   .intro h2 { grid-column: 1 / span 7; margin: 0; font-size: clamp(2.2rem, 4.5vw, 3.6rem); font-stretch: 70%; }
   .intro p { grid-column: 8 / span 5; margin: 0; align-self: end; color: var(--muted-foreground); max-width: 32em; }
 
-  /* 20 % skrola raslojava presjek, ostatak prolazi sloj po sloj (7 segmenata) */
-  .stage { height: 420vh; position: relative; }
+  /* Presjek je uvijek raslojen (svaki sloj odvojen); skrol prolazi sloj po sloj (7 segmenata) */
+  .stage { height: 360vh; position: relative; }
   .stage-inner {
     position: sticky; top: 0; height: 100vh; min-height: 640px;
     display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem; align-items: center;
@@ -171,30 +169,18 @@ const svg = renderPresjekSvg(SLOJEVI);
   .detail p { margin: 0 0 0.9rem; color: var(--muted-foreground); max-width: 36em; }
   .detail .link { color: var(--primary); }
 
-  .stack { grid-column: 6 / span 7; width: 100%; --gap: 0px; }
+  .stack { grid-column: 6 / span 7; width: 100%; }
   .stack :global(svg) { display: block; width: 100%; height: auto; max-height: 92vh; overflow: visible; }
-  .stack :global(.layer) { transform: translateY(calc(var(--gap) * var(--i) * -1)); transition: filter 0.25s; cursor: pointer; }
+  .stack :global(.layer) { transition: filter 0.25s; cursor: pointer; }
   .stack.has-active :global(.layer) { filter: saturate(0.3) brightness(0.62); }
   .stack.has-active :global(.layer.is-active), .stack :global(.layer:hover) { filter: none; }
 
-  @supports (animation-timeline: view()) {
-    .stage { view-timeline-name: --stage; }
-    .stack { animation: raslojavanje linear both; animation-timeline: --stage; animation-range: contain 0% contain 20%; }
-  }
-  @supports not (animation-timeline: view()) {
-    .stack { --gap: 46px; }
-    .stage { height: auto; }
-    .stage-inner { position: static; height: auto; padding-block: 3rem 5rem; }
-  }
-  @keyframes raslojavanje { from { --gap: 0px; } to { --gap: 46px; } }
 
   /* Bez JS-a nema odabira, pa je sve statično raslojeno i čitljivo */
   .presjek:not(.js) .stage { height: auto; }
   .presjek:not(.js) .stage-inner { position: static; height: auto; padding-block: 3rem 5rem; align-items: start; }
-  .presjek:not(.js) .stack { animation: none; --gap: 46px; }
 
   @media (prefers-reduced-motion: reduce) {
-    .stack { animation: none !important; --gap: 46px; }
     .stage { height: auto; }
     .stage-inner { position: static; height: auto; padding-block: 3rem 5rem; }
   }
@@ -204,7 +190,7 @@ const svg = renderPresjekSvg(SLOJEVI);
     .intro h2, .intro p, .left, .stack { grid-column: 1; }
     .stage { height: auto; }
     .stage-inner { position: static; height: auto; min-height: 0; padding-block: 1rem 4rem; }
-    .stack { animation: none !important; --gap: 34px; order: -1; }
+    .stack { order: -1; }
     .layer-btn { grid-template-columns: 5.5rem 1fr; }
     .js .detail { min-height: 0; }
   }

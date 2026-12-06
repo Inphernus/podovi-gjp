@@ -41,11 +41,14 @@ test.describe('bez JavaScripta', () => {
   });
 });
 
-test('smanjeno kretanje: presjek je statično raslojen', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+test('presjek je uvijek raslojen: svaki sloj iznad je odmaknut od onog ispod', async ({ page }) => {
   await page.goto('/');
-  const gap = await page.locator('.stack').evaluate((el) => getComputedStyle(el).getPropertyValue('--gap').trim());
-  expect(gap).toBe('46px');
+  // redoslijed u SVG-u je odozdo (beton) prema gore (LVT)
+  const vrhovi = await page.locator('.stack .layer').evaluateAll((gs) => gs.map((g) => g.getBoundingClientRect().top));
+  expect(vrhovi).toHaveLength(7);
+  for (let i = 1; i < vrhovi.length; i++) expect(vrhovi[i]).toBeLessThan(vrhovi[i - 1]);
+  const pomaci = await page.locator('.stack .layer').evaluateAll((gs) => gs.map((g) => g.getAttribute('transform')));
+  expect(pomaci[6]).toBe('translate(0 -276)');
 });
 
 test('mobilni izbornik se otvara i zatvara tipkom Escape', async ({ page }) => {

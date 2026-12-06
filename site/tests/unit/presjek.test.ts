@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { SLOJEVI, renderPresjekSvg, ribljaKostSvg } from '../../src/lib/presjek';
+import { SLOJEVI, RAZMAK_SLOJEVA, renderPresjekSvg, ribljaKostSvg } from '../../src/lib/presjek';
 
 describe('presjek', () => {
   it('ima 7 slojeva odozgo prema dolje', () => {
@@ -24,4 +24,10 @@ describe('presjek', () => {
     expect(linkovi).toContain('/savjeti/koji-pod-za-podno-grijanje/');
     for (const l of linkovi) expect(l).toMatch(/^\/(usluge|savjeti)\/[a-z-]+\/$/);
   });
+});
+
+it('slojevi su razmaknuti u samom SVG-u (bez ovisnosti o CSS-u)', () => {
+  const svg = renderPresjekSvg(SLOJEVI);
+  const pomaci = [...svg.matchAll(/class="layer"[^>]*transform="translate\(0 (-?\d+)\)"/g)].map((m) => Number(m[1]));
+  expect(pomaci).toEqual(SLOJEVI.map((_, i) => (i === 0 ? 0 : -i * RAZMAK_SLOJEVA)));
 });

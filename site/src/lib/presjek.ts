@@ -163,14 +163,18 @@ function gornjaPloha(s: Sloj, y: number): string {
   );
 }
 
-export function renderPresjekSvg(slojevi: Sloj[]): string {
+// Razmak između slojeva u SVG jedinicama: presjek je uvijek raslojen da se svaki sloj jasno vidi (klijent, 6. 12. 2026.).
+// Pomak je atribut transform u samom SVG-u, ne CSS, pa radi jednako u svim preglednicima.
+export const RAZMAK_SLOJEVA = 46;
+
+export function renderPresjekSvg(slojevi: Sloj[], razmak = RAZMAK_SLOJEVA): string {
   let y = DNO - R;
   let grupe = '';
   [...slojevi].reverse().forEach((s, i) => {
     y -= s.h;
     const h = s.h;
     grupe +=
-      `<g class="layer" data-id="${s.id}" style="--i:${i}">` +
+      `<g class="layer" data-id="${s.id}" transform="translate(0 ${-i * razmak})">` +
       `<polygon points="${CX - R},${f(y + R / 2)} ${CX},${f(y + R)} ${CX},${f(y + R + h)} ${CX - R},${f(y + R / 2 + h)}" fill="${s.strane[0]}"/>` +
       `<polygon points="${CX},${f(y + R)} ${CX + R},${f(y + R / 2)} ${CX + R},${f(y + R / 2 + h)} ${CX},${f(y + R + h)}" fill="${s.strane[1]}"/>` +
       gornjaPloha(s, y) +
