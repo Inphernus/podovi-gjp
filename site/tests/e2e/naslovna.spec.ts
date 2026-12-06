@@ -62,7 +62,7 @@ test('mobilni izbornik se otvara i zatvara tipkom Escape', async ({ page }) => {
   await expect(gumb).toHaveAttribute('aria-expanded', 'true');
   await expect(meni.getByRole('link', { name: 'Usluge' })).toBeVisible();
   // 5 poveznica + telefon + „Zatraži ponudu”
-  await expect(meni.getByRole('link')).toHaveCount(7);
+  await expect(meni.getByRole('link')).toHaveCount(11); // 5 poveznica + 4 sustava + telefon + CTA
   await page.keyboard.press('Escape');
   await expect(meni.getByRole('link', { name: 'Usluge' })).toBeHidden();
   await expect(gumb).toHaveAttribute('aria-expanded', 'false');

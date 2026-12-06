@@ -5,6 +5,11 @@
 import logo from '../../../public/logo.svg?raw';
 import { site } from '../../lib/site';
 import { SAVJETI_JAVNI } from '../../lib/vidljivost';
+import { getImage } from 'astro:assets';
+import lvt from '../../assets/kategorije/lvt-chevron.jpg';
+import tepih from '../../assets/kategorije/tepih-ploce.jpg';
+import pvc from '../../assets/kategorije/pvc-rola.jpg';
+import epoksi from '../../assets/kategorije/epoksi.jpg';
 
 const nav = [
   { href: '/usluge/', tekst: 'Usluge' },
@@ -15,6 +20,15 @@ const nav = [
 ].filter((n) => SAVJETI_JAVNI || n.href !== '/savjeti/');
 const trenutna = Astro.url.pathname;
 const tel = `tel:${site.telefon.replace(/\s/g, '')}`;
+// Četiri glavna sustava kao pločice u otvorenom mobilnom izborniku (male WebP sličice, učitavaju se tek kad se izbornik otvori)
+const sustavi = await Promise.all(
+  [
+    { href: '/usluge/lvt-vinil/', naziv: 'Vinil (LVT)', src: lvt },
+    { href: '/usluge/tepih-ploce/', naziv: 'Tepisi', src: tepih },
+    { href: '/usluge/pvc-podovi/', naziv: 'PVC u roli', src: pvc },
+    { href: '/usluge/epoksidni-podovi/', naziv: 'Epoksi', src: epoksi },
+  ].map(async (x) => ({ ...x, img: (await getImage({ src: x.src, width: 320, format: 'webp', quality: 70 })).src })),
+);
 const strelica =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>';
 ---
@@ -51,8 +65,21 @@ const strelica =
               <a href={n.href} style={`--i:${i}`} aria-current={trenutna.startsWith(n.href) ? 'page' : undefined}>{n.tekst}</a>
             ))}
           </nav>
-          <a href={tel} class="mobilni-tel" style={`--i:${nav.length}`}>{site.telefon}</a>
-          <a href="/zatrazi-ponudu/" class="mobilni-cta" style={`--i:${nav.length + 1}`}>
+          <div class="sustavi">
+            <p class="sustavi-naslov" style={`--i:${nav.length}`}>Najčešće radimo</p>
+            <ul>
+              {sustavi.map((x, i) => (
+                <li style={`--i:${nav.length + 1 + i}`}>
+                  <a href={x.href}>
+                    <img src={x.img} alt="" width="320" height="107" loading="lazy" decoding="async" />
+                    <span>{x.naziv}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <a href={tel} class="mobilni-tel" style={`--i:${nav.length + 5}`}>{site.telefon}</a>
+          <a href="/zatrazi-ponudu/" class="mobilni-cta" style={`--i:${nav.length + 6}`}>
             <span>Zatraži ponudu</span>
             <span class="krug" set:html={strelica} />
           </a>
@@ -217,8 +244,40 @@ const strelica =
   @keyframes odsjaj { 0%, 15% { transform: translateX(-160px); } 60%, 100% { transform: translateX(1300px); } }
   @keyframes disanje { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
   @keyframes tinja {
-    0%, 100% { filter: drop-shadow(0 0 3px rgb(var(--sjaj) / 0.45)); }
-    50% { filter: drop-shadow(0 0 9px rgb(var(--sjaj) / 0.9)) drop-shadow(0 0 2px var(--zar)); }
+    0%, 100% { filter: drop-shadow(0 0 1.5px rgb(var(--sjaj) / 0.25)); }
+    50% { filter: drop-shadow(0 0 4px rgb(var(--sjaj) / 0.45)); }
+  }
+
+  /* Otvoren izbornik: bez svjetla koje kruži i odsjaja, pilula je puna */
+  .glava[data-otvoren] .kruzi, .glava[data-otvoren] .odsjaj { animation: none; opacity: 0; }
+  .glava[data-otvoren] .pilula { background: linear-gradient(#2B2420, #17130F); }
+
+  /* Pločice glavnih sustava u otvorenom izborniku */
+  .sustavi { margin-top: 0.5rem; padding: 0 0.35rem; }
+  .sustavi-naslov {
+    margin: 0 0 0.6rem 0.5rem; font-size: 0.85rem; font-weight: 600; color: rgb(var(--sjaj));
+    opacity: 0; transform: translateY(-6px); transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .sustavi ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .sustavi li { opacity: 0; transform: translateY(-6px); transition: opacity 0.35s ease, transform 0.35s ease; }
+  .sustavi a {
+    position: relative; display: flex; align-items: flex-end; height: 64px; padding: 0.55rem 0.7rem; overflow: hidden;
+    border-radius: 14px; clip-path: inset(0 round 14px); color: var(--gips); text-decoration: none; font-size: 0.92rem; font-weight: 700;
+  }
+  .sustavi img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .sustavi a::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgb(20 16 13 / 0.85), rgb(20 16 13 / 0.15)); }
+  .sustavi a span { position: relative; z-index: 2; }
+  .sustavi a:hover img, .sustavi a:focus-visible img { transform: scale(1.08); }
+  .glava[data-otvoren] .sustavi-naslov, .glava[data-otvoren] .sustavi li {
+    opacity: 1; transform: none; transition-delay: calc(0.08s + var(--i) * 0.04s);
+  }
+  /* Tablet: poveznice lijevo, pločice desno */
+  @media (min-width: 600px) and (max-width: 899px) {
+    .mobilni-unutra { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 1rem; }
+    .mobilni nav { grid-row: span 2; }
+    .sustavi { margin-top: 0.25rem; }
+    .mobilni-tel, .mobilni-cta { grid-column: 1 / -1; }
+    .sustavi a { height: 78px; }
   }
 
   @media (max-width: 899px) {
