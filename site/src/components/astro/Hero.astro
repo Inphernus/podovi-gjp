@@ -39,7 +39,7 @@ const img = await getImage({ src: gotovPod, widths: [640, 1024, 1600], format: '
   .hero { padding: var(--rub) var(--rub) 0; }
   .okvir {
     position: relative; isolation: isolate; overflow: hidden;
-    border-radius: var(--radijus);
+    clip-path: inset(0 round var(--radijus));
     height: clamp(30rem, 74svh, 46rem);
     display: flex; align-items: flex-end;
     background: var(--wenge); color: var(--gips);

@@ -19,6 +19,10 @@ export const site = {
     sud: 'Trgovački sud u Zagrebu',
     mbs: 'TODO-kum',
     temeljniKapital: '2.654,00 EUR',
+    // čl. 21. ZTD-a: uz temeljni kapital ide i uplaćeni iznos, te banka i IBAN — daje klijent
+    kapitalUplacen: 'TODO-kum',
+    banka: 'TODO-kum',
+    iban: 'TODO-kum',
     direktor: 'Goran Šimac',
     djelatnost: '43.35 Ostali završni građevinski radovi',
   },

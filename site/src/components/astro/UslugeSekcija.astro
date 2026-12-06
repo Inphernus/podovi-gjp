@@ -124,7 +124,7 @@ const materijali: Materijal[] = [
   li a:hover::after, li a:focus-visible::after { transform: scaleX(1); }
   /* Materijali: svaka kartica zauzima ekran, sljedeća se slaže preko prethodne (21st Stacking Cards) */
   [data-usluge-materijali] :global(.materijal-mjesto) { height: 100vh; height: 100svh; }
-  [data-usluge-materijali] .kartica { background: var(--wenge); box-shadow: 0 -18px 40px -24px rgb(0 0 0 / 0.55); }
+  [data-usluge-materijali] .kartica { clip-path: inset(0 round 1.5rem); background: var(--wenge); box-shadow: 0 -18px 40px -24px rgb(0 0 0 / 0.55); }
   [data-usluge-materijali] :global(.kartica:focus-visible) { outline: 3px solid var(--hrast); outline-offset: 4px; }
   [data-usluge-materijali] :global(.zastor) {
     background: linear-gradient(to top, rgb(24 20 17 / 0.92) 0%, rgb(24 20 17 / 0.55) 45%, rgb(24 20 17 / 0.08) 75%);

@@ -54,13 +54,17 @@ test('presjek je uvijek raslojen: svaki sloj iznad je odmaknut od onog ispod', a
 test('mobilni izbornik se otvara i zatvara tipkom Escape', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
-  const gumb = page.getByRole('button', { name: 'Otvori izbornik' });
+  const gumb = page.locator('[data-menu-open]');
+  await expect(gumb).toHaveAccessibleName('Otvori izbornik');
   await gumb.click();
-  const ladica = page.getByRole('dialog', { name: 'Izbornik' });
-  await expect(ladica).toBeVisible();
-  // 5 poveznica + telefon + „Zatraži ponudu” (kao Sign In + CTA u originalu)
-  await expect(ladica.getByRole('link')).toHaveCount(7);
+  await expect(gumb).toHaveAccessibleName('Zatvori izbornik');
+  const meni = page.locator('#mobilni-izbornik');
+  await expect(gumb).toHaveAttribute('aria-expanded', 'true');
+  await expect(meni.getByRole('link', { name: 'Usluge' })).toBeVisible();
+  // 5 poveznica + telefon + „Zatraži ponudu”
+  await expect(meni.getByRole('link')).toHaveCount(7);
   await page.keyboard.press('Escape');
-  await expect(ladica).toBeHidden();
+  await expect(meni.getByRole('link', { name: 'Usluge' })).toBeHidden();
+  await expect(gumb).toHaveAttribute('aria-expanded', 'false');
   await expect(gumb).toBeFocused();
 });

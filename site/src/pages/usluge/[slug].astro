@@ -133,7 +133,7 @@ const tel = `tel:${site.telefon.replace(/\s/g, '')}`;
 <style>
   .naslovna {
     position: relative; isolation: isolate; overflow: hidden;
-    margin: 0 var(--rub); border-radius: var(--radijus);
+    margin: 0 var(--rub); clip-path: inset(0 round var(--radijus));
     min-height: clamp(22rem, 52svh, 34rem); display: flex; align-items: flex-end;
     background: var(--wenge); color: var(--gips);
   }
@@ -168,7 +168,7 @@ const tel = `tel:${site.telefon.replace(/\s/g, '')}`;
   .uzorci-uvod { margin: 0 0 2rem; max-width: 36em; color: var(--muted-foreground); }
   .uzorci ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(46%, 15rem), 1fr)); gap: clamp(0.6rem, 2vw, 1.25rem); }
   .uzorci li { padding: 0.75rem 0.75rem 1.25rem; border-radius: var(--radijus); background: #fff; }
-  .uzorak { overflow: hidden; border-radius: calc(var(--radijus) - 0.5rem); aspect-ratio: 4 / 3; }
+  .uzorak { overflow: hidden; border-radius: calc(var(--radijus) - 0.5rem); clip-path: inset(0 round calc(var(--radijus) - 0.5rem)); aspect-ratio: 4 / 3; }
   .uzorak :global(svg) { display: block; width: 100%; height: 100%; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .uzorci li:hover .uzorak :global(svg) { transform: scale(1.08); }
   .uzorci h3 { margin: 1rem 0.5rem 0.3rem; font-size: 1.45rem; font-stretch: 75%; line-height: 1.1; }

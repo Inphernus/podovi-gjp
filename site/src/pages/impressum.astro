@@ -1,7 +1,7 @@
 ---
 import InfoStranica from '../components/astro/InfoStranica.astro';
 import { site } from '../lib/site';
-// Podaci po čl. 21. ZTD-a (tvrtka, sjedište, sud, MBS, OIB, temeljni kapital, uprava). Izvor: Fina InfoBiz, 20. 10. 2026.
+// Podaci po čl. 21. ZTD-a (tvrtka, sjedište, sud, MBS, OIB, temeljni i uplaćeni kapital, uprava, banka i IBAN). Izvor: Fina InfoBiz, 20. 10. 2026.
 const r = site.registar;
 ---
 
@@ -14,7 +14,10 @@ const r = site.registar;
     <div><dt>Registarski sud</dt><dd>{r.sud}</dd></div>
     <div><dt>MBS</dt><dd>{r.mbs}</dd></div>
     <div><dt>Temeljni kapital</dt><dd>{r.temeljniKapital}</dd></div>
+    <div><dt>Uplaćeni kapital</dt><dd>{r.kapitalUplacen}</dd></div>
     <div><dt>Direktor</dt><dd>{r.direktor}</dd></div>
+    <div><dt>Banka</dt><dd>{r.banka}</dd></div>
+    <div><dt>IBAN</dt><dd>{r.iban}</dd></div>
     <div><dt>Djelatnost</dt><dd>{r.djelatnost}</dd></div>
     <div><dt>Telefon</dt><dd>{site.telefon}</dd></div>
     <div><dt>E-mail</dt><dd>{site.email}</dd></div>

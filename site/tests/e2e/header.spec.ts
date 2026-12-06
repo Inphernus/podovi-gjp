@@ -1,45 +1,59 @@
 import { test, expect } from '@playwright/test';
 
-test('mobilna ladica označava trenutnu stranicu', async ({ page }) => {
+// Header po uzoru na Framer „Nova Glow Navigation” (zahtjev klijenta 6. 12. 2026.)
+test('mobilni izbornik označava trenutnu stranicu', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/reference/');
   await page.getByRole('button', { name: 'Otvori izbornik' }).click();
-  const ladica = page.getByRole('dialog', { name: 'Izbornik' });
-  await expect(ladica.locator('a[aria-current="page"]')).toHaveText('Reference');
+  const meni = page.getByRole('navigation', { name: 'Mobilna navigacija' });
+  await expect(meni.locator('a[aria-current="page"]')).toHaveText('Reference');
 });
 
-// Header = 21st.dev Centered Nav Header, prenesen identično (vidi komponente-21st/centered-nav-header.tsx)
 test.describe('desktop', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('logo lijevo, 5 poveznica u sredini, telefon | CTA desno', async ({ page }) => {
+  test('plutajuća pilula: logo, 5 poveznica u sredini, CTA desno', async ({ page }) => {
     await page.goto('/');
-    const header = page.locator('header[data-21st]');
-    await expect(header).toHaveCSS('height', '64px');
+    const header = page.locator('header[data-glava]');
+    const pilula = header.locator('.pilula');
+    expect((await pilula.boundingBox())!.width).toBeLessThanOrEqual(1120);
     const nav = header.getByRole('navigation', { name: 'Glavna navigacija' });
     await expect(nav.getByRole('link')).toHaveCount(5);
-    // navigacija je centrirana u headeru
-    const h = (await header.boundingBox())!;
+    const p = (await pilula.boundingBox())!;
     const n = (await nav.boundingBox())!;
-    expect(Math.abs(n.x + n.width / 2 - (h.x + h.width / 2))).toBeLessThan(2);
-    await expect(header.locator('a.header-tel[href^="tel:"]')).toBeVisible();
-    await expect(header.locator('[data-separator]')).toBeVisible();
+    expect(Math.abs(n.x + n.width / 2 - (p.x + p.width / 2))).toBeLessThan(2);
     const cta = header.locator('a.header-cta[href="/zatrazi-ponudu/"]');
     await expect(cta).toBeVisible();
     await expect(cta.locator('svg')).toHaveCount(1);
     await expect(header.getByRole('button', { name: 'Otvori izbornik' })).toBeHidden();
   });
 
-  test('poveznica trenutne stranice je istaknuta', async ({ page }) => {
+  test('poveznica trenutne stranice je istaknuta, bez dupliciranog teksta', async ({ page }) => {
     await page.goto('/usluge/');
-    await expect(page.locator('header[data-21st] nav[aria-label="Glavna navigacija"] a[aria-current="page"]')).toHaveText('Usluge');
+    await expect(page.locator('header nav[aria-label="Glavna navigacija"] a[aria-current="page"]')).toHaveText('Usluge');
+  });
+
+  test('svjetlo kruži po rubu (a uz smanjeno kretanje stoji)', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('header .kruzi')).toHaveCSS('animation-name', 'kruzi');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.locator('header .kruzi')).toHaveCSS('animation-name', 'none');
+  });
+
+  test('header se skriva pri skrolanju dolje i vraća pri skrolanju gore', async ({ page }) => {
+    await page.goto('/');
+    const header = page.locator('header[data-glava]');
+    await page.mouse.wheel(0, 900);
+    await expect(header).toHaveAttribute('data-skriven', '');
+    await page.mouse.wheel(0, -300);
+    await expect(header).not.toHaveAttribute('data-skriven', '');
   });
 });
 
-test('mobilno: telefon i CTA skriveni, izbornik vidljiv', async ({ page }) => {
+test('mobilno: CTA skriven, gumb izbornika vidljiv', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
-  const header = page.locator('header[data-21st]');
+  const header = page.locator('header[data-glava]');
   await expect(header.locator('a.header-cta')).toBeHidden();
   await expect(header.getByRole('button', { name: 'Otvori izbornik' })).toBeVisible();
 });

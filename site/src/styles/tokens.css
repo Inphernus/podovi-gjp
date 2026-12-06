@@ -112,8 +112,8 @@
 }
 .panel {
   margin: var(--rub) var(--rub) 0;
-  border-radius: var(--radijus);
   overflow: clip;
+  clip-path: inset(0 round var(--radijus)); /* bez svijetlih kutova kad se slika unutra skalira */
 }
 .panel-bijeli { background: #fff; }
 .panel-tamni { background: var(--wenge); }

@@ -1,67 +1,143 @@
 ---
-import HoverGumb from "../ui/HoverGumb.astro";
+// Podnožje po uzoru na Framer „Liquid Glass Footer” (zahtjev klijenta 6. 12. 2026.): brončani metalni rub,
+// slojevita staklena ploha, stupci poveznica i obvezni podaci društva (čl. 21. ZTD-a, čl. 6. Zakona o elektroničkoj trgovini).
+import HoverGumb from '../ui/HoverGumb.astro';
 import { getCollection } from 'astro:content';
 import { SAVJETI_JAVNI } from '../../lib/vidljivost';
 import logo from '../../../public/logo.svg?raw';
 import { site } from '../../lib/site';
 
 const usluge = (await getCollection('usluge')).sort((a, b) => a.data.redoslijed - b.data.redoslijed);
+const istaknute = usluge.filter((u) => u.data.fokus).slice(0, 5);
 const godina = new Date().getFullYear();
+const r = site.registar;
+const tel = `tel:${site.telefon.replace(/\s/g, '')}`;
+
+const stupci = [
+  { naslov: 'Usluge', linkovi: [...istaknute.map((u) => ({ href: `/usluge/${u.id}/`, tekst: u.data.naslov })), { href: '/usluge/', tekst: 'Sve usluge' }] },
+  {
+    naslov: 'Podovi GJP',
+    linkovi: [
+      { href: '/o-nama/', tekst: 'O nama' },
+      { href: '/reference/', tekst: 'Reference' },
+      ...(SAVJETI_JAVNI ? [{ href: '/savjeti/', tekst: 'Savjeti' }] : []),
+      { href: '/kontakt/', tekst: 'Kontakt' },
+      { href: '/zatrazi-ponudu/', tekst: 'Radni nalog' },
+    ],
+  },
+  {
+    naslov: 'Pravno',
+    linkovi: [
+      { href: '/impressum/', tekst: 'Impressum' },
+      { href: '/politika-privatnosti/', tekst: 'Politika privatnosti' },
+      { href: '/politika-privatnosti/#kolacici', tekst: 'Kolačići' },
+    ],
+  },
+];
+
+const podaci = [
+  { k: 'Tvrtka', v: site.pravniNaziv },
+  { k: 'Sjedište', v: `${site.adresa.ulica}, ${site.adresa.postanskiBroj} ${site.adresa.grad}` },
+  { k: 'OIB', v: site.oib },
+  { k: 'Upis u registar', v: `${r.sud}, MBS ${r.mbs}` },
+  { k: 'Temeljni kapital', v: `${r.temeljniKapital}, uplaćeno ${r.kapitalUplacen}` },
+  { k: 'Uprava', v: `${r.direktor}, direktor` },
+  { k: 'Banka i IBAN', v: `${r.banka}, ${r.iban}` },
+];
 ---
 
-<footer class="dark-section site-footer">
-  <div class="wrap grid">
-    <div class="brand">
-      <a class="logo" href="/" aria-label="Podovi GJP, naslovna" set:html={logo} />
-      <p>Podopolagački radovi za poslovne, javne i privatne prostore diljem Hrvatske.</p>
-      <HoverGumb href="/zatrazi-ponudu/" tekst="Zatraži ponudu" />
-    </div>
-    <nav aria-label="Usluge">
-      <h2>Usluge</h2>
-      <ul>{usluge.map((u) => <li><a href={`/usluge/${u.id}/`}>{u.data.naslov}</a></li>)}</ul>
-    </nav>
-    <div>
-      <h2>Kontakt</h2>
-      <ul>
-        <li><a href={`tel:${site.telefon.replace(/\s/g, '')}`}>{site.telefon}</a></li>
-        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-        <li>{site.adresa.ulica}, {site.adresa.grad}</li>
-      </ul>
-      <h2>Podovi GJP</h2>
-      <ul>
-        <li><a href="/reference/">Reference</a></li>
-        {SAVJETI_JAVNI && <li><a href="/savjeti/">Savjeti</a></li>}
-        <li><a href="/o-nama/">O nama</a></li>
-        <li><a href="/politika-privatnosti/">Politika privatnosti</a></li>
-        <li><a href="/impressum/">Impressum</a></li>
-      </ul>
+<footer class="podnozje site-footer">
+  <div class="metal">
+    <div class="staklo">
+      <div class="gore">
+        <div class="brand">
+          <a class="logo" href="/" aria-label="Podovi GJP, naslovna" set:html={logo} />
+          <p>Podopolagački radovi za stanove, kuće, poslovne i javne prostore diljem Hrvatske.</p>
+          <div class="akcije">
+            <HoverGumb href="/zatrazi-ponudu/" tekst="Zatraži ponudu" />
+            <a class="tel" href={tel}>{site.telefon}</a>
+          </div>
+        </div>
+        {stupci.map((s) => (
+          <nav aria-label={s.naslov}>
+            <h2>{s.naslov}</h2>
+            <ul>{s.linkovi.map((l) => <li><a href={l.href}>{l.tekst}</a></li>)}</ul>
+          </nav>
+        ))}
+      </div>
+
+      <dl class="podaci" aria-label="Podaci o društvu">
+        {podaci.map((p) => (
+          <div><dt>{p.k}</dt><dd>{p.v}</dd></div>
+        ))}
+      </dl>
+
+      <div class="dno">
+        <p>© {godina} {site.naziv}. Sva prava pridržana.</p>
+        <p class="kontakt">
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <a href={tel}>{site.telefon}</a>
+        </p>
+      </div>
     </div>
   </div>
-  <div class="wrap legal">© {godina} {site.naziv}</div>
 </footer>
 
 <style>
-  .site-footer { margin-top: 0; }
-  .grid {
-    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2rem 1.5rem;
-    padding-block: 4rem 3rem;
+  .podnozje { padding: clamp(1.5rem, 3vw, 2.5rem) var(--rub) var(--rub); }
+  /* Brončani metalni rub (3 px) oko staklene plohe */
+  .metal {
+    max-width: 1360px; margin-inline: auto; padding: 3px; border-radius: 40px;
+    background: linear-gradient(#fff 0%, #E9D7BE 9%, #C99A66 32%, #8A5E33 73%, #fff 100%);
+    box-shadow: 0 4px 2px rgb(43 36 32 / 0.02), 0 12px 6px rgb(43 36 32 / 0.03), 0 33px 17px rgb(43 36 32 / 0.04), 0 60px 30px rgb(43 36 32 / 0.07);
   }
-  .brand { grid-column: 1 / span 5; }
-  .brand p { color: var(--muted-foreground); max-width: 28em; margin: 1.25rem 0 1.5rem; }
-  .logo { display: block; width: 120px; color: var(--gips); }
+  .staklo {
+    border-radius: 37px; padding: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.5rem, 3.5vw, 3rem) 1.75rem;
+    background: linear-gradient(150deg, #DAD5CD 0%, #F2F0EC 50%, #D3CEC6 100%);
+    box-shadow: inset 0 1px 1.5px rgb(0 0 0 / 0.07), inset 0 -1px 1.5px rgb(0 0 0 / 0.07);
+  }
+  .gore { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 2rem; }
+  .logo { display: block; width: 84px; color: var(--crna); }
   .logo :global(svg) { display: block; width: 100%; height: auto; }
-  nav { grid-column: 6 / span 4; }
-  .grid > div:last-child { grid-column: 10 / span 3; }
-  h2 { font-size: 1.1rem; font-stretch: 85%; margin: 0 0 0.75rem; line-height: 1.2; }
-  h2:not(:first-child) { margin-top: 1.75rem; }
+  .brand p { margin: 1rem 0 1.5rem; max-width: 26em; color: var(--muted-foreground); font-size: 0.97rem; line-height: 1.5; }
+  .akcije { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .tel {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.1rem; border-radius: 9999px;
+    background: rgb(255 255 255 / 0.55); box-shadow: inset 0 1px 0 #fff, 0 1px 3px rgb(43 36 32 / 0.12);
+    color: inherit; font-weight: 600; text-decoration: none; transition: background-color 0.25s ease;
+  }
+  .tel:hover { background: #fff; }
+  h2 { margin: 0.35rem 0 0.9rem; font-size: 0.9rem; font-weight: 600; font-stretch: 100%; letter-spacing: 0.01em; color: var(--muted-foreground); line-height: 1.2; }
   ul { list-style: none; margin: 0; padding: 0; }
-  li { padding-block: 0.15rem; color: var(--muted-foreground); }
-  li a { color: var(--gips); text-decoration: none; display: inline-block; padding-block: 0.35rem; }
-  li a:hover { text-decoration: underline; text-decoration-color: var(--primary); text-underline-offset: 4px; }
-  .legal { padding-block: 1.25rem 2rem; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 0.9rem; }
+  li a {
+    display: inline-block; padding-block: 0.35rem; color: #2E2925; text-decoration: none; font-weight: 500;
+    transition: color 0.2s ease, transform 0.25s ease;
+  }
+  li a:hover, li a:focus-visible { color: var(--crna); transform: translateX(3px); text-decoration: underline; text-decoration-color: var(--hrast); text-underline-offset: 4px; }
 
-  @media (max-width: 900px) {
-    .grid { grid-template-columns: minmax(0, 1fr); }
-    .brand, nav, .grid > div:last-child { grid-column: 1; }
+  .podaci {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0.6rem 1.5rem;
+    margin: 2rem 0 0; padding: 1.5rem 0 0; border-top: 1px solid rgb(43 36 32 / 0.14); font-size: 0.85rem; line-height: 1.4;
+  }
+  .podaci dt { color: var(--muted-foreground); }
+  .podaci dd { margin: 0.1rem 0 0; color: #2E2925; font-weight: 500; }
+
+  .dno {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 1.5rem;
+    margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid rgb(43 36 32 / 0.14); font-size: 0.9rem; color: var(--muted-foreground);
+  }
+  .dno p { margin: 0; }
+  .kontakt { display: flex; gap: 1.25rem; }
+  .kontakt a { color: var(--crna); text-decoration: none; font-weight: 500; }
+  .kontakt a:hover { text-decoration: underline; text-decoration-color: var(--hrast); text-underline-offset: 4px; }
+
+  @media (max-width: 1000px) {
+    .gore { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .brand { grid-column: 1 / -1; }
+  }
+  @media (max-width: 600px) {
+    .metal { border-radius: 30px; }
+    .staklo { border-radius: 27px; }
+    .gore { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }
   }
 </style>
