@@ -1,39 +1,63 @@
 ---
-import HoverExpandGallery, { type HoverExpandItem } from '../ui/hover-expand-gallery';
+import { getImage } from 'astro:assets';
+import MaterijaliKartice from '../react/MaterijaliKartice';
 import { KATEGORIJE } from '../../lib/kategorije';
+import lvt from '../../assets/kategorije/lvt-chevron.jpg';
+import lvtU from '../../assets/kategorije/lvt-chevron-uspravno.jpg';
+import tepih from '../../assets/kategorije/tepih-ploce.jpg';
+import tepihU from '../../assets/kategorije/tepih-ploce-uspravno.jpg';
+import pvc from '../../assets/kategorije/pvc-rola.jpg';
+import pvcU from '../../assets/kategorije/pvc-rola-uspravno.jpg';
+import epoksi from '../../assets/kategorije/epoksi.jpg';
+import epoksiU from '../../assets/kategorije/epoksi-uspravno.jpg';
 
-// Četiri glavna fokusa (specifikacija §7.1). Dok nema fotografija, podloga je materijalna tekstura u CSS-u.
-const galerija: HoverExpandItem[] = [
+// Četiri glavna materijala (specifikacija §7.1), teksture klijenta 6. 12. 2026.
+const slika = async (src: ImageMetadata, widths: number[]) => {
+  const img = await getImage({ src, widths, format: 'webp' });
+  return { src: img.src, srcSet: img.srcSet.attribute };
+};
+const par = async (siroka: ImageMetadata, uspravna: ImageMetadata) => ({
+  siroka: await slika(siroka, [800, 1300, 2000]),
+  uspravna: await slika(uspravna, [400, 667]),
+});
+
+type Slika = { src: string; srcSet: string };
+type Materijal = { naslov: string; meta: string; opis: string; href: string; alt: string; siroka: Slika; uspravna: Slika };
+
+const materijali: Materijal[] = [
   {
-    title: 'Podne obloge od vinila (LVT)',
+    naslov: 'Podne obloge od vinila (LVT)',
     meta: 'daska, riblja kost, chevron',
     opis: 'Izgled drva i kamena s otpornošću na vlagu. Lijepljeno ili loose-lay, u svim formatima.',
     href: '/usluge/lvt-vinil/',
-    accent: 'repeating-linear-gradient(45deg,#B88A57 0 28px,#A87B4A 28px 30px,#C29563 30px 58px,#9E7244 58px 60px)',
+    alt: 'Vinilne daske složene u uzorak chevron, topli ton hrasta',
+    ...(await par(lvt, lvtU)),
   },
   {
-    title: 'Tekstilne podne obloge (tepisi)',
+    naslov: 'Tekstilne podne obloge (tepisi)',
     meta: 'ploče, rola, griperi',
     opis: 'Tepih ploče za urede, tepih u roli i na gripere za hotele i dvorane. Najbolja akustika od svih obloga.',
     href: '/usluge/tepih-ploce/',
-    accent: 'repeating-linear-gradient(90deg,#4B4540 0 3px,#544D47 3px 6px), #4B4540',
+    alt: 'Sive tepih ploče položene naizmjenično, okomito i vodoravno',
+    ...(await par(tepih, tepihU)),
   },
   {
-    title: 'PVC podovi u roli',
+    naslov: 'PVC podovi u roli',
     meta: 'vareni spojevi, holkeri',
     opis: 'Higijenska ploha bez fuga za bolnice, vrtiće i škole, s varenim spojevima i holkerom uz zid.',
     href: '/usluge/pvc-podovi/',
-    accent: 'linear-gradient(90deg,transparent 0 49.6%,#7E8C8A 49.6% 50.4%,transparent 50.4%) 0 0/200px 100%, #9DAAA8',
+    alt: 'Svijetlosivi PVC pod s uzorkom terazza',
+    ...(await par(pvc, pvcU)),
   },
   {
-    title: 'Epoksi podni sustavi',
+    naslov: 'Epoksi podni sustavi',
     meta: 'samolijevni i premazni sustavi',
     opis: 'Bešavna, kemijski otporna ploha za proizvodnju, skladišta i garaže, s punom pripremom podloge.',
     href: '/usluge/epoksidni-podovi/',
-    accent: 'radial-gradient(ellipse at 30% 20%,#C9CCCB 0,#8F9493 60%,#6E7372 100%)',
+    alt: 'Sjajni sivi epoksidni pod s posipom, u kojem se zrcale svjetla',
+    ...(await par(epoksi, epoksiU)),
   },
 ];
-
 ---
 
 <section class="usluge" aria-labelledby="usluge-naslov">
@@ -41,8 +65,27 @@ const galerija: HoverExpandItem[] = [
     <h2 id="usluge-naslov">Usluge</h2>
     <p>Četiri sustava koja radimo najčešće, a ispod njih sve što izvodimo, od pripreme podloge do završnih radova.</p>
   </div>
-  <div class="wrap">
-    <HoverExpandGallery client:idle items={galerija} vodoravno mobileImageHeight={220} />
+  <div class="wrap" data-usluge-materijali>
+    <MaterijaliKartice client:idle broj={materijali.length}>
+      {materijali.map((m, i) => (
+        <a slot={`k${i}`} href={m.href} data-materijal
+          class="kartica group h-[80%] sm:h-[70%] flex-col sm:flex-row aspect-video px-8 py-10 flex w-11/12 rounded-3xl mx-auto relative overflow-hidden text-gips no-underline">
+          <picture>
+            <source media="(max-width: 640px)" srcset={m.uspravna.srcSet} sizes="92vw" />
+            <img src={m.siroka.src} srcset={m.siroka.srcSet} sizes="(max-width: 1400px) 92vw, 1300px" alt={m.alt}
+              loading="lazy" decoding="async"
+              class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+          </picture>
+          <span class="zastor absolute inset-0" aria-hidden="true"></span>
+          <div class="relative flex-1 flex flex-col justify-end sm:justify-center">
+            <p class="meta">{m.meta}</p>
+            <h3 class="naslov">{m.naslov}</h3>
+            <p class="opis">{m.opis}</p>
+            <span class="dalje">Pogledaj uslugu</span>
+          </div>
+        </a>
+      ))}
+    </MaterijaliKartice>
   </div>
   <div class="wrap ostale" data-usluge-ostale>
     {KATEGORIJE.map((k) => (
@@ -76,6 +119,31 @@ const galerija: HoverExpandItem[] = [
     transform: scaleX(0); transform-origin: left; transition: transform 0.25s ease;
   }
   li a:hover::after, li a:focus-visible::after { transform: scaleX(1); }
+  /* Materijali: svaka kartica zauzima ekran, sljedeća se slaže preko prethodne (21st Stacking Cards) */
+  [data-usluge-materijali] :global(.materijal-mjesto) { height: 100vh; height: 100svh; }
+  [data-usluge-materijali] .kartica { background: var(--wenge); box-shadow: 0 -18px 40px -24px rgb(0 0 0 / 0.55); }
+  [data-usluge-materijali] :global(.kartica:focus-visible) { outline: 3px solid var(--hrast); outline-offset: 4px; }
+  [data-usluge-materijali] :global(.zastor) {
+    background: linear-gradient(to top, rgb(24 20 17 / 0.92) 0%, rgb(24 20 17 / 0.55) 45%, rgb(24 20 17 / 0.08) 75%);
+  }
+  [data-usluge-materijali] :global(.meta) {
+    margin: 0 0 0.75rem; font-size: 0.9375rem; font-weight: 600; color: var(--hrast-svijetli);
+  }
+  [data-usluge-materijali] :global(.naslov) {
+    margin: 0 0 1rem; max-width: 11ch; font-size: clamp(2.6rem, 6.4vw, 5.6rem); line-height: 0.9;
+    font-weight: 850; font-stretch: 62%; letter-spacing: -0.01em; color: var(--gips);
+  }
+  [data-usluge-materijali] :global(.opis) { margin: 0 0 1.5rem; max-width: 30em; font-size: 1.0625rem; line-height: 1.5; color: rgb(239 239 236 / 0.88); }
+  [data-usluge-materijali] :global(.dalje) {
+    align-self: flex-start; padding-bottom: 0.2rem; font-weight: 700; color: var(--gips);
+    border-bottom: 2px solid var(--hrast-svijetli);
+  }
+  @media (min-width: 640px) {
+    [data-usluge-materijali] :global(.zastor) {
+      background: linear-gradient(to right, rgb(24 20 17 / 0.9) 0%, rgb(24 20 17 / 0.6) 38%, rgb(24 20 17 / 0) 72%);
+    }
+  }
+
   @media (max-width: 900px) {
     .head { grid-template-columns: minmax(0, 1fr); }
     .head h2, .head p { grid-column: 1; }

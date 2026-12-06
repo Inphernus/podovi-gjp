@@ -9,6 +9,8 @@ Besplatni plan: 2 preuzimanja dnevno (reset u ponoć). Pravilo: komponente se pr
 | 20. 10. | Interactive Hover Button (@dillionverma, Magic UI) | `interactive-hover-button.tsx` | primarni CTA „Zatraži ponudu” | doslovno kao HoverGumb.astro (pilula, točka, strelica); `<a>` umjesto buttona |
 | 22. 10. | Centered Nav Header (@olewandowski1) | `centered-nav-header.tsx` | header i mobilna ladica | Header.astro; nativni `<dialog>` umjesto Radix Sheeta, „Sign In” → telefon |
 | 22. 10. | Link Hover (@Shatlyk1011, MIT) | `link-hover.tsx` | — | nije efekt za nav linkove, nego sekcija s velikim popisom i fotkom koja uleti; čeka odluku gdje |
+| 6. 12. | Stacking Cards (@danielpetho, Fancy Components) | `stacking-cards.tsx` | 4 materijala preko cijelog ekrana na naslovnoj (zamjenjuje Hover Expand Gallery) | doslovno; obični div + useMotionStil umjesto motion.div (JS budžet), sadržaj kartica iz Astra kroz slotove |
+| 6. 12. | Image Comparison (@ibelick, Motion Primitives) | `image-comparison.tsx` | hero: ljepilo ↔ gotov pod | doslovno, ručka iz demoa Custom Slider; motion/react umjesto framer-motion, tipkovnica (role=slider), srcset |
 
 ## Još za preuzeti
 

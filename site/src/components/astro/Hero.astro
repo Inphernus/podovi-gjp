@@ -1,9 +1,17 @@
 ---
 import HoverGumb from "../ui/HoverGumb.astro";
-import { Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
+import HeroKlizac from '../react/HeroKlizac';
 import gotovPod from '../../assets/hero/gotov-pod.jpg';
 import ljepilo from '../../assets/hero/ljepilo.jpg';
-// Fotografije klijenta (6. 12. 2026.): ljepilo nanešeno na podlogu i gotov pod u istoj prostoriji.
+// Fotografije klijenta (6. 12. 2026.): ljepilo nanešeno na podlogu i gotov pod, u klizaču prije/poslije.
+const widths = [480, 800, 1200];
+const slika = async (src: ImageMetadata, alt: string) => {
+  const img = await getImage({ src, widths, format: 'webp' });
+  return { src: img.src, srcSet: img.srcSet.attribute, alt };
+};
+const prije = await slika(ljepilo, 'Ljepilo nanešeno nazubljenom gletericom na podlogu prije polaganja');
+const poslije = await slika(gotovPod, 'Gotov vinilni pod s teksturom drva, položen u istoj prostoriji');
 ---
 
 <section class="hero">
@@ -19,14 +27,7 @@ import ljepilo from '../../assets/hero/ljepilo.jpg';
       </div>
     </div>
     <div class="fotke">
-      <figure class="gotov">
-        <Image src={gotovPod} alt="Gotov vinilni pod s teksturom drva, položen u prostoriji uz prozor" widths={[600, 900, 1300]} sizes="(max-width: 900px) 100vw, 40vw" loading="eager" fetchpriority="high" />
-        <figcaption>Gotov pod</figcaption>
-      </figure>
-      <figure class="ljepilo">
-        <Image src={ljepilo} alt="Ljepilo nanešeno nazubljenom gletericom na podlogu prije polaganja" widths={[300, 500, 700]} sizes="(max-width: 900px) 40vw, 16vw" />
-        <figcaption>Ljepilo na podlozi</figcaption>
-      </figure>
+      <HeroKlizac client:idle prije={prije} poslije={poslije} sizes="(max-width: 900px) 100vw, 40vw" />
     </div>
   </div>
 </section>
@@ -43,27 +44,20 @@ import ljepilo from '../../assets/hero/ljepilo.jpg';
   }
   .lead { margin: 0 0 2.25rem; max-width: 34em; font-size: 1.25rem; line-height: 1.55; }
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  /* Gotov pod je glavna slika, ljepilo manja preko donjeg lijevog kuta: put od podloge do poda. */
-  .fotke { grid-column: 8 / span 5; position: relative; padding-bottom: 3rem; }
-  figure { margin: 0; position: relative; background: var(--estrih); }
-  figure :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .gotov { aspect-ratio: 4 / 5; }
-  .ljepilo {
-    position: absolute; left: 0.75rem; bottom: 0; width: 44%; aspect-ratio: 3 / 4;
-    border: 6px solid var(--gips);
-  }
-  figcaption {
-    position: absolute; left: 0; bottom: 0; padding: 0.35rem 0.6rem;
+  /* Klizač prije/poslije: lijevo ljepilo, desno gotov pod */
+  .fotke { grid-column: 8 / span 5; aspect-ratio: 4 / 5; }
+  .fotke :global(.natpis) {
+    position: absolute; bottom: 0.75rem; z-index: 1; padding: 0.35rem 0.6rem; pointer-events: none;
     background: var(--gips); color: var(--crna); font-size: 0.8125rem; font-weight: 600; line-height: 1.3; white-space: nowrap;
   }
-  .gotov figcaption { left: auto; right: 0; }
-  @media (min-width: 1280px) { .ljepilo { left: -2.5rem; } }
+  .fotke :global(.natpis-prije) { left: 0.75rem; }
+  .fotke :global(.natpis-poslije) { right: 0.75rem; }
+  .fotke :global([role='slider']) { z-index: 2; }
+  .fotke :global([role='slider']:focus-visible) { outline: 2px solid var(--hrast); outline-offset: 2px; }
 
   @media (max-width: 900px) {
     .grid { grid-template-columns: minmax(0, 1fr); }
     .text, .fotke { grid-column: 1; }
-    .fotke { margin-top: 2.5rem; padding-bottom: 2.5rem; }
-    .gotov { aspect-ratio: 4 / 3; }
-    .ljepilo { left: 0.75rem; width: 42%; border-width: 4px; }
+    .fotke { margin-top: 2.5rem; aspect-ratio: 4 / 3; }
   }
 </style>
