@@ -1,0 +1,212 @@
+---
+// „Sve što izvodimo” kao kartice po uzoru na Framer „Workflow cards” (zahtjev klijenta 6. 12. 2026.):
+// red kartica, aktivna je veća i tamna, ispod je numerirana traka. Na desktopu se kroz kartice prolazi
+// skrolanjem (sekcija se zalijepi, a kartice klize vodoravno); na mobitelu se kartice povlače prstom.
+// Bez JS-a (i uz smanjeno kretanje) red se obično skrola vodoravno.
+import { getImage } from 'astro:assets';
+import { KATEGORIJE, type Grupa } from '../../lib/kategorije';
+import lvt from '../../assets/kategorije/lvt-chevron.jpg';
+import tepih from '../../assets/kategorije/tepih-ploce.jpg';
+import pvc from '../../assets/kategorije/pvc-rola.jpg';
+import epoksi from '../../assets/kategorije/epoksi.jpg';
+import gotovPod from '../../assets/hero/gotov-pod.jpg';
+import ljepilo from '../../assets/hero/ljepilo.jpg';
+
+const SLIKE: Record<Grupa, ImageMetadata> = {
+  priprema: ljepilo, ploce: lvt, rola: pvc, tekstilne: tepih, dupli: tepih, lijevani: epoksi, premazi: epoksi, zavrsni: gotovPod,
+};
+const kartice = await Promise.all(
+  KATEGORIJE.map(async (k, i) => ({
+    ...k,
+    broj: String(i + 1).padStart(2, '0'),
+    slika: (await getImage({ src: SLIKE[k.id], width: 200, height: 200, fit: 'cover', format: 'webp', quality: 70 })).src,
+  })),
+);
+---
+
+<div class="kk" data-usluge-ostale data-kk>
+  <div class="kk-pozornica">
+    <div class="wrap kk-glava">
+      <p class="kk-naslov" id="kk-naslov" role="heading" aria-level="3">Sve što izvodimo</p>
+      <p>Osam skupina radova, od pripreme podloge do lajsni. Prođite kroz kartice ili odaberite broj.</p>
+    </div>
+    <div class="kk-staza" data-kk-staza>
+      <ol class="kk-red" data-kk-red aria-labelledby="kk-naslov">
+        {kartice.map((k, i) => (
+          <li class="kk-kartica" data-kk-kartica={i} aria-current={i === 0 ? 'true' : undefined}>
+            <span class="kk-broj" aria-hidden="true">{k.broj}</span>
+            <h3>{k.naziv}</h3>
+            <ul>
+              {k.stavke.map((s) => (
+                <li>{s.slug ? <a href={`/usluge/${s.slug}/`}>{s.naziv}</a> : <span>{s.naziv}</span>}</li>
+              ))}
+            </ul>
+            <img src={k.slika} alt="" width="200" height="200" loading="lazy" decoding="async" />
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="wrap">
+      <div class="kk-traka" role="group" aria-label="Skupine radova">
+        {kartice.map((k, i) => (
+          <button type="button" data-kk-broj={i} aria-label={k.naziv} aria-pressed={i === 0 ? 'true' : 'false'}>{k.broj}</button>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const kk = document.querySelector<HTMLElement>('[data-kk]');
+  if (kk) {
+    const pozornica = kk.querySelector<HTMLElement>('.kk-pozornica')!;
+    const staza = kk.querySelector<HTMLElement>('[data-kk-staza]')!;
+    const red = kk.querySelector<HTMLElement>('[data-kk-red]')!;
+    const kartice = [...kk.querySelectorAll<HTMLElement>('[data-kk-kartica]')];
+    const brojevi = [...kk.querySelectorAll<HTMLButtonElement>('[data-kk-broj]')];
+    const n = kartice.length;
+    let aktivna = -1;
+    const postavi = (i: number) => {
+      if (i === aktivna) return;
+      aktivna = i;
+      kartice.forEach((k, j) => (j === i ? k.setAttribute('aria-current', 'true') : k.removeAttribute('aria-current')));
+      brojevi.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+    };
+
+    const desktop = matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
+    let pomak = 0; // koliko staza mora kliziti vodoravno
+    const vodeno = () => kk.classList.contains('vodeno');
+
+    const izmjeri = () => {
+      kk.classList.toggle('vodeno', desktop.matches);
+      if (!vodeno()) { kk.style.height = ''; red.style.transform = ''; return; }
+      red.style.transform = '';
+      pomak = Math.max(0, red.scrollWidth - staza.clientWidth);
+      kk.style.height = `${pozornica.offsetHeight + pomak}px`;
+      naSkrol();
+    };
+    const napredak = () => {
+      const r = kk.getBoundingClientRect();
+      const raspon = kk.offsetHeight - pozornica.offsetHeight;
+      return raspon > 0 ? Math.min(1, Math.max(0, -r.top / raspon)) : 0;
+    };
+    const naSkrol = () => {
+      if (!vodeno()) return;
+      const p = napredak();
+      red.style.transform = `translate3d(${-p * pomak}px, 0, 0)`;
+      postavi(Math.round(p * (n - 1)));
+    };
+    let ceka = false;
+    addEventListener('scroll', () => {
+      if (ceka) return;
+      ceka = true;
+      requestAnimationFrame(() => { ceka = false; naSkrol(); });
+    }, { passive: true });
+
+    // Mobitel: aktivna je kartica najbliža lijevom rubu staze
+    staza.addEventListener('scroll', () => {
+      if (vodeno()) return;
+      const lijevo = staza.getBoundingClientRect().left;
+      let najbliza = 0, min = Infinity;
+      kartice.forEach((k, j) => {
+        const d = Math.abs(k.getBoundingClientRect().left - lijevo - 16);
+        if (d < min) { min = d; najbliza = j; }
+      });
+      postavi(najbliza);
+    }, { passive: true });
+
+    const idiNa = (i: number) => {
+      if (vodeno()) {
+        const vrh = kk.getBoundingClientRect().top + scrollY;
+        const raspon = kk.offsetHeight - pozornica.offsetHeight;
+        scrollTo({ top: vrh + (i / (n - 1)) * raspon, behavior: 'smooth' });
+      } else {
+        staza.scrollTo({ left: kartice[i].offsetLeft - 16, behavior: 'smooth' });
+        postavi(i);
+      }
+    };
+    brojevi.forEach((b, i) => b.addEventListener('click', () => idiNa(i)));
+    kartice.forEach((k, i) => k.addEventListener('click', (e) => {
+      if (!(e.target as Element).closest('a') && i !== aktivna) idiNa(i);
+    }));
+    // Tab na poveznicu u kartici dovodi tu karticu u središte
+    kartice.forEach((k, i) => k.addEventListener('focusin', () => { if (i !== aktivna) idiNa(i); }));
+
+    desktop.addEventListener('change', izmjeri);
+    addEventListener('resize', izmjeri);
+    izmjeri();
+    postavi(0);
+  }
+</script>
+
+<style>
+  .kk { position: relative; margin-top: var(--sekcija); }
+  .kk-pozornica { padding-block: 1rem 0.5rem; }
+  .kk.vodeno .kk-pozornica {
+    position: sticky; top: 0; height: 100vh; min-height: 640px; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: center; padding-block: 5rem 2rem;
+  }
+  .kk-pozornica > .wrap { width: 100%; box-sizing: border-box; }
+  .kk-glava { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem 2rem; margin-bottom: 2rem; }
+  .kk-naslov { margin: 0; font-size: var(--h2); font-weight: 800; font-stretch: 66%; line-height: 0.95; color: var(--foreground); }
+  .kk-glava p:not(.kk-naslov) { margin: 0; max-width: 30em; color: var(--muted-foreground); }
+
+  .kk-staza { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-padding-inline: 1rem; }
+  .kk-staza::-webkit-scrollbar { display: none; }
+  .kk.vodeno .kk-staza { overflow: visible; scroll-snap-type: none; }
+  .kk-red {
+    list-style: none; margin: 0; display: flex; align-items: flex-end; gap: 0.75rem; width: max-content;
+    padding: 1.5rem max(1rem, calc((100vw - 1360px) / 2 + clamp(1rem, 4vw, 3.5rem))) 0.5rem;
+    will-change: transform;
+  }
+
+  .kk-kartica {
+    position: relative; flex: 0 0 auto; flex-basis: 17.5rem; min-height: 21rem; scroll-snap-align: start;
+    display: flex; flex-direction: column; padding: 1.6rem 1.5rem 1.4rem; border-radius: 26px;
+    background: #fff; color: var(--crna); cursor: pointer;
+    box-shadow: 0 1px 2px rgb(43 36 32 / 0.05), 0 8px 24px -12px rgb(43 36 32 / 0.18);
+    transition: flex-basis 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), min-height 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.45s ease, color 0.45s ease, box-shadow 0.45s ease;
+  }
+  .kk-kartica[aria-current='true'] {
+    flex-basis: 22rem; min-height: 24.5rem; background: var(--wenge); color: var(--gips); cursor: default;
+    box-shadow: 0 30px 60px -28px rgb(43 36 32 / 0.7), 0 0 0 1px rgb(201 154 102 / 0.25);
+  }
+  .kk-broj { font-size: 0.85rem; font-weight: 700; color: var(--hrast); font-variant-numeric: tabular-nums; }
+  .kk-kartica[aria-current='true'] .kk-broj { color: var(--hrast-svijetli); }
+  .kk-kartica h3 { margin: 0.5rem 0 1rem; font-size: 1.55rem; font-weight: 800; font-stretch: 70%; line-height: 1.02; color: inherit; }
+  .kk-kartica ul { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: 0.1rem; }
+  .kk-kartica li a, .kk-kartica li span { display: inline-block; padding-block: 0.3rem; font-size: 0.98rem; font-weight: 600; line-height: 1.3; }
+  .kk-kartica li span { color: var(--muted-foreground); font-weight: 500; }
+  .kk-kartica[aria-current='true'] li span { color: #B8B2A9; }
+  .kk-kartica li a {
+    color: inherit; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; text-decoration-thickness: 2px;
+    transition: text-decoration-color 0.25s ease;
+  }
+  .kk-kartica li a:hover, .kk-kartica li a:focus-visible { text-decoration-color: var(--hrast); }
+  .kk-kartica[aria-current='true'] li a { text-decoration-color: rgb(201 154 102 / 0.45); }
+  .kk-kartica[aria-current='true'] li a:hover { text-decoration-color: var(--hrast-svijetli); }
+  .kk-kartica img {
+    margin-top: auto; width: 52px; height: 52px; border-radius: 14px; object-fit: cover;
+    box-shadow: 0 0 0 4px var(--gips); transition: box-shadow 0.45s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .kk-kartica[aria-current='true'] img { box-shadow: 0 0 0 4px rgb(255 255 255 / 0.08); transform: scale(1.12); transform-origin: left bottom; }
+
+  /* Numerirana traka */
+  .kk-traka { position: relative; display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.25rem; }
+  .kk-traka::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--border); z-index: -1; }
+  .kk-traka button {
+    min-width: 44px; height: 40px; padding: 0 0.7rem; border: 0; border-radius: 12px;
+    background: #fff; color: var(--crna); font: 600 0.92rem/1 var(--font-sans); font-variant-numeric: tabular-nums; cursor: pointer;
+    box-shadow: 0 1px 2px rgb(43 36 32 / 0.08); transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+  }
+  .kk-traka button:hover { transform: translateY(-2px); }
+  .kk-traka button[aria-pressed='true'] { background: var(--crna); color: var(--gips); }
+
+  @media (max-width: 899px) {
+    .kk-kartica { flex-basis: min(78vw, 18rem); }
+    .kk-kartica[aria-current='true'] { flex-basis: min(84vw, 20rem); }
+    .kk-red { padding-inline: 1rem; }
+    .kk-traka { flex-wrap: nowrap; gap: 0.3rem; }
+    .kk-traka button { min-width: 0; flex: 1 1 0; padding: 0; }
+  }
+</style>

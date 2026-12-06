@@ -1,7 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import MaterijaliKartice from '../react/MaterijaliKartice';
-import { KATEGORIJE } from '../../lib/kategorije';
+import KategorijeKartice from './KategorijeKartice.astro';
 import lvt from '../../assets/kategorije/lvt-chevron.jpg';
 import lvtU from '../../assets/kategorije/lvt-chevron-uspravno.jpg';
 import tepih from '../../assets/kategorije/tepih-ploce.jpg';
@@ -87,19 +87,7 @@ const materijali: Materijal[] = [
       ))}
     </MaterijaliKartice>
   </div>
-  <div class="wrap"><div class="ostale" data-usluge-ostale>
-    <p class="ostale-naslov">Sve što izvodimo</p>
-    {KATEGORIJE.map((k) => (
-      <div>
-        <h3>{k.naziv}</h3>
-        <ul>
-          {k.stavke.map((s) => (
-            <li>{s.slug ? <a href={`/usluge/${s.slug}/`}>{s.naziv}</a> : <span>{s.naziv}</span>}</li>
-          ))}
-        </ul>
-      </div>
-    ))}
-  </div></div>
+  <KategorijeKartice />
 </section>
 
 <style>
@@ -107,21 +95,6 @@ const materijali: Materijal[] = [
   .head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
   .head h2 { grid-column: 1 / span 5; margin: 0; font-size: var(--h2); }
   .head p { grid-column: 7 / span 6; margin: 0; align-self: end; max-width: 34em; }
-  .ostale {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1.75rem 1.5rem; margin-top: 1.5rem;
-    padding: clamp(1.5rem, 3.5vw, 2.75rem); border-radius: var(--radijus); background: #fff;
-  }
-  .ostale-naslov { grid-column: 1 / -1; margin: 0; font-size: clamp(1.6rem, 2.6vw, 2.2rem); font-weight: 800; font-stretch: 66%; line-height: 1; }
-  h3 { margin: 0 0 0.5rem; font-size: 1rem; font-stretch: 100%; font-weight: 600; color: var(--muted-foreground); line-height: 1.3; }
-  ul { list-style: none; margin: 0; padding: 0; }
-  li a, li span {
-    display: inline-block; padding-block: 0.4rem; color: inherit; font-weight: 700; text-decoration: none; position: relative;
-  }
-  li a::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--primary);
-    transform: scaleX(0); transform-origin: left; transition: transform 0.25s ease;
-  }
-  li a:hover::after, li a:focus-visible::after { transform: scaleX(1); }
   /* Materijali: svaka kartica zauzima ekran, sljedeća se slaže preko prethodne (21st Stacking Cards) */
   [data-usluge-materijali] :global(.materijal-mjesto) { height: 100vh; height: 100svh; }
   [data-usluge-materijali] .kartica { clip-path: inset(0 round 1.5rem); background: var(--wenge); box-shadow: 0 -18px 40px -24px rgb(0 0 0 / 0.55); }
