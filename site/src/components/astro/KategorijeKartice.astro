@@ -155,20 +155,21 @@ const kartice = await Promise.all(
   .kk-staza::-webkit-scrollbar { display: none; }
   .kk.vodeno .kk-staza { overflow: visible; scroll-snap-type: none; }
   .kk-red {
-    list-style: none; margin: 0; display: flex; align-items: flex-end; gap: 0.75rem; width: max-content;
-    padding: 1.5rem max(1rem, calc((100vw - 1360px) / 2 + clamp(1rem, 4vw, 3.5rem))) 0.5rem;
+    list-style: none; margin: 0; display: flex; align-items: flex-end; gap: 1.6rem; width: max-content;
+    padding: 2.75rem max(1rem, calc((100vw - 1360px) / 2 + clamp(1rem, 4vw, 3.5rem))) 0.5rem;
     will-change: transform;
   }
 
   .kk-kartica {
-    position: relative; flex: 0 0 auto; flex-basis: 17.5rem; min-height: 21rem; scroll-snap-align: start;
+    position: relative; flex: 0 0 17.5rem; height: 22rem; scroll-snap-align: start; transform-origin: 50% 100%;
     display: flex; flex-direction: column; padding: 1.6rem 1.5rem 1.4rem; border-radius: 26px;
     background: #fff; color: var(--crna); cursor: pointer;
     box-shadow: 0 1px 2px rgb(43 36 32 / 0.05), 0 8px 24px -12px rgb(43 36 32 / 0.18);
-    transition: flex-basis 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), min-height 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.45s ease, color 0.45s ease, box-shadow 0.45s ease;
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.45s ease, color 0.45s ease, box-shadow 0.45s ease;
   }
+  /* Veličina se mijenja samo transformom: raspored, širina reda i položaj trake ostaju isti */
   .kk-kartica[aria-current='true'] {
-    flex-basis: 22rem; min-height: 24.5rem; background: var(--wenge); color: var(--gips); cursor: default;
+    transform: scale(1.1); z-index: 1; background: var(--wenge); color: var(--gips); cursor: default;
     box-shadow: 0 30px 60px -28px rgb(43 36 32 / 0.7), 0 0 0 1px rgb(201 154 102 / 0.25);
   }
   .kk-broj { font-size: 0.85rem; font-weight: 700; color: var(--hrast); font-variant-numeric: tabular-nums; }
@@ -203,9 +204,9 @@ const kartice = await Promise.all(
   .kk-traka button[aria-pressed='true'] { background: var(--crna); color: var(--gips); }
 
   @media (max-width: 899px) {
-    .kk-kartica { flex-basis: min(78vw, 18rem); }
-    .kk-kartica[aria-current='true'] { flex-basis: min(84vw, 20rem); }
-    .kk-red { padding-inline: 1rem; }
+    .kk-kartica { flex-basis: min(78vw, 18rem); height: 21rem; }
+    .kk-kartica[aria-current='true'] { transform: scale(1.04); }
+    .kk-red { padding-inline: 1.25rem; padding-top: 1.5rem; gap: 1rem; }
     .kk-traka { flex-wrap: nowrap; gap: 0.3rem; }
     .kk-traka button { min-width: 0; flex: 1 1 0; padding: 0; }
   }
