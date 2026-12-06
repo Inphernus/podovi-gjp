@@ -195,7 +195,7 @@ export default function RadniNalog({ telefon }: { telefon: string }) {
             <div className="mb-6">
               <label htmlFor="nalog-prilog" className="font-semibold">Priložite troškovnik, nacrt ili fotografije (neobavezno)</label>
               <div
-                className={`mt-1 flex flex-wrap items-center gap-3 rounded-[2px] border-2 border-dashed px-4 py-5 ${povlacenje ? 'border-primary bg-primary/10' : 'border-border'}`}
+                className={`mt-1 flex flex-wrap items-center gap-3 rounded-[2px] border-2 border-dashed px-4 py-5 ${povlacenje ? 'border-primary bg-[#E8E3DB]' : 'border-border bg-background'}`}
                 onDragOver={(e) => { e.preventDefault(); setPovlacenje(true); }}
                 onDragLeave={() => setPovlacenje(false)}
                 onDrop={(e) => { e.preventDefault(); setPovlacenje(false); odaberiDatoteku(e.dataTransfer?.files[0]); }}
@@ -237,7 +237,7 @@ export default function RadniNalog({ telefon }: { telefon: string }) {
       </form>
 
       <aside aria-label="Radni nalog" className="nalog-aside lg:col-span-5">
-        <div className="lg:sticky lg:top-6 rounded-xl border border-border bg-black/5 p-5">
+        <div className="lg:sticky lg:top-6 rounded-xl border border-border bg-[#E3E3E0] p-5">
           <h2 className="mb-3 text-2xl">Radni nalog</h2>
           {sazetak.length === 0 ? (
             <p className="text-muted-foreground">Odgovori se ovdje upisuju kako ih unosite.</p>

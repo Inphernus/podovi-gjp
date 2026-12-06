@@ -75,20 +75,23 @@ const kartice = await Promise.all(
 
     const desktop = matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
     let pomak = 0; // koliko staza mora kliziti vodoravno
+    let vrh = 0; // ljepljivi odmak pozornice od vrha ekrana
     const vodeno = () => kk.classList.contains('vodeno');
 
     const izmjeri = () => {
       kk.classList.toggle('vodeno', desktop.matches);
-      if (!vodeno()) { kk.style.height = ''; red.style.transform = ''; return; }
+      if (!vodeno()) { kk.style.height = ''; pozornica.style.top = ''; red.style.transform = ''; return; }
       red.style.transform = '';
       pomak = Math.max(0, red.scrollWidth - staza.clientWidth);
+      vrh = Math.max(0, (innerHeight - pozornica.offsetHeight) / 2);
+      pozornica.style.top = `${vrh}px`;
       kk.style.height = `${pozornica.offsetHeight + pomak}px`;
       naSkrol();
     };
     const napredak = () => {
       const r = kk.getBoundingClientRect();
       const raspon = kk.offsetHeight - pozornica.offsetHeight;
-      return raspon > 0 ? Math.min(1, Math.max(0, -r.top / raspon)) : 0;
+      return raspon > 0 ? Math.min(1, Math.max(0, (vrh - r.top) / raspon)) : 0;
     };
     const naSkrol = () => {
       if (!vodeno()) return;
@@ -119,7 +122,7 @@ const kartice = await Promise.all(
       if (vodeno()) {
         const vrh = kk.getBoundingClientRect().top + scrollY;
         const raspon = kk.offsetHeight - pozornica.offsetHeight;
-        scrollTo({ top: vrh + (i / (n - 1)) * raspon, behavior: 'smooth' });
+        scrollTo({ top: vrh - Math.max(0, (innerHeight - pozornica.offsetHeight) / 2) + (i / (n - 1)) * raspon, behavior: 'smooth' });
       } else {
         staza.scrollTo({ left: kartice[i].offsetLeft - 16, behavior: 'smooth' });
         postavi(i);
@@ -141,11 +144,11 @@ const kartice = await Promise.all(
 
 <style>
   /* Vlastita podloga (riblja kost) prekriva chevron roditeljske sekcije usluga */
-  .kk { position: relative; margin-top: var(--sekcija); background: var(--gips); }
+  .kk { position: relative; margin-top: clamp(1rem, 2vw, 2rem); background: var(--gips); }
   .kk-pozornica { padding-block: 1rem 0.5rem; }
   .kk.vodeno .kk-pozornica {
-    position: sticky; top: 0; height: 100vh; min-height: 640px; overflow: hidden;
-    display: flex; flex-direction: column; justify-content: center; padding-block: 5rem 2rem;
+    /* Visina po sadržaju (bez praznog ekrana iznad i ispod); skripta je centrira okomito preko top */
+    position: sticky; top: 0; overflow: hidden; padding-block: 2.5rem 1.5rem;
   }
   .kk-pozornica > .wrap { width: 100%; box-sizing: border-box; }
   .kk-glava { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem 2rem; margin-bottom: 2rem; }

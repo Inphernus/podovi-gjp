@@ -17,8 +17,8 @@ const motion = { normal: '150ms', smooth: '200ms', easeInOut: 'cubic-bezier(0.4,
 const interactiveBase: React.CSSProperties = { cursor: 'pointer', font: 'inherit', outlineOffset: 2, width: '100%' };
 const pal = {
   accent: 'var(--hrast)',
-  accentBg: 'rgb(168 116 63 / 0.10)',
-  bgSubtle: 'rgb(0 0 0 / 0.05)',
+  accentBg: '#E8E3DB', // neprozirno (gips + 10 % hrasta), da se pozadinski uzorak ne vidi kroz opcije
+  bgSubtle: '#E3E3E0', // neprozirno (gips + 5 % crne)
   text: 'var(--crna)',
   textSecondary: 'var(--muted-foreground)',
   textMuted: 'var(--nivelir)',

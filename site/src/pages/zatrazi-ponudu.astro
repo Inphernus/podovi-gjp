@@ -28,6 +28,8 @@ const putanja = [
     }, 8000);
   </script>
   <Breadcrumbs items={putanja} />
+  <!-- Pozadinski uzorak (chevron) samo u praznom prostoru: polja forme i radni nalog imaju neprozirnu podlogu -->
+  <div class="pod pod-chevron">
   <header class="wrap head">
     <h1>Zatražite ponudu</h1>
     <p class="lead">Osam kratkih pitanja o prostoru. Uz pitanja se slaže radni nalog koji dobivamo, a ponudu izdajemo u najkraćem mogućem roku.</p>
@@ -37,6 +39,7 @@ const putanja = [
       <RadniNalog client:load telefon={site.telefon} />
     </div>
     <NalogFallback />
+  </div>
   </div>
 </BaseLayout>
 
