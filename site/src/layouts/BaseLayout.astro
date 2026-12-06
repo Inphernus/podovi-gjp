@@ -3,6 +3,7 @@ import '../styles/tokens.css';
 import Seo from '../components/astro/Seo.astro';
 import Header from '../components/astro/Header.astro';
 import Footer from '../components/astro/Footer.astro';
+import KolaciciObavijest from '../components/astro/KolaciciObavijest.astro';
 
 interface Props {
   title: string;
@@ -38,6 +39,7 @@ const props = Astro.props;
       <slot />
     </main>
     <Footer />
+    <KolaciciObavijest />
     <script>
       // Otkrivanje pri skrolanju: element dobiva .vidljivo kad uđe u ekran (ili je već iznad njega).
       if (document.documentElement.classList.contains('js-reveal')) {

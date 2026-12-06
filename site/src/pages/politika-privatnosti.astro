@@ -53,8 +53,9 @@ import { site } from '../lib/site';
   <h2 id="kolacici">Kolačići</h2>
   <p>
     Stranica ne postavlja kolačiće: nema analitike, oglasa, praćenja ni sadržaja trećih strana (fontovi i slike
-    poslužuju se s naše domene). Zato se ne prikazuje traka za privolu. Jedino što se privremeno sprema u preglednik
-    su odgovori iz radnog naloga (sessionStorage, opisano gore), što je nužno za rad forme i ne zahtijeva privolu.
+    poslužuju se s naše domene). Zato se pri prvom posjetu prikazuje samo obavijest, a ne traka za privolu. U preglednik
+    se spremaju samo nužni podaci: odgovori iz radnog naloga (sessionStorage, opisano gore) i podatak da ste zatvorili
+    obavijest o kolačićima (localStorage, ključ gjp-kolacici). Oboje je nužno za rad stranice i ne zahtijeva privolu.
   </p>
   <p>
     Ako ikad uvedemo analitiku ili druge kolačiće koji nisu nužni, prije njihova postavljanja tražit ćemo vašu privolu

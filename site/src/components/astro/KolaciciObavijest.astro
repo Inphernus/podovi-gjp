@@ -1,0 +1,52 @@
+---
+// Obavijest o kolačićima (zahtjev klijenta 6. 12. 2026.). Web ne postavlja kolačiće koji traže privolu, pa je ovo
+// obavijest, ne traka za privolu: jedan gumb „U redu”, odabir se pamti u localStorage (nužno, bez privole).
+// Ako se uvede analitika, ovdje treba dodati „Prihvati / Odbij” i ne učitavati je prije privole.
+---
+
+<aside class="kolacici" data-kolacici aria-label="Obavijest o kolačićima" hidden>
+  <p>
+    Ne koristimo kolačiće za praćenje ni oglase. U pregledniku spremamo samo ono što je nužno za rad stranice i forme.
+    <a href="/politika-privatnosti/#kolacici">Više o kolačićima</a>
+  </p>
+  <button type="button" data-kolacici-ok>U redu</button>
+</aside>
+
+<script is:inline>
+  (function () {
+    var KLJUC = 'gjp-kolacici';
+    var el = document.querySelector('[data-kolacici]');
+    if (!el) return;
+    try { if (localStorage.getItem(KLJUC)) return; } catch (e) {}
+    el.hidden = false;
+    el.querySelector('[data-kolacici-ok]').addEventListener('click', function () {
+      try { localStorage.setItem(KLJUC, '1'); } catch (e) {}
+      el.hidden = true;
+    });
+  })();
+</script>
+
+<style>
+  .kolacici {
+    position: fixed; left: var(--rub); bottom: var(--rub); z-index: 60; max-width: 27rem;
+    display: flex; align-items: center; gap: 1rem; padding: 0.9rem 0.9rem 0.9rem 1.2rem; border-radius: 22px;
+    background: linear-gradient(#2B2420, #17130F); color: var(--gips);
+    box-shadow: 0 18px 40px -16px rgb(20 16 13 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.12);
+    animation: kolacici-ulaz 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.6s both;
+  }
+  .kolacici[hidden] { display: none; }
+  p { margin: 0; font-size: 0.88rem; line-height: 1.45; color: rgb(239 239 236 / 0.85); }
+  a { color: var(--gips); font-weight: 600; text-decoration: underline; text-decoration-color: var(--hrast-svijetli); text-underline-offset: 3px; white-space: nowrap; }
+  button {
+    flex: none; min-height: 44px; padding: 0 1.15rem; border: 0; border-radius: 9999px; cursor: pointer;
+    background: linear-gradient(#D9AE78, var(--hrast)); color: var(--crna); font: inherit; font-weight: 700; font-size: 0.9rem;
+    transition: filter 0.2s ease;
+  }
+  button:hover { filter: brightness(1.06); }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--hrast-svijetli); outline-offset: 3px; }
+  @keyframes kolacici-ulaz { from { opacity: 0; transform: translateY(12px); } }
+  @media (max-width: 600px) {
+    .kolacici { right: var(--rub); max-width: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .kolacici { animation: none; } }
+</style>
