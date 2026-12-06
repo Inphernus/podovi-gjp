@@ -275,6 +275,8 @@ export type Scena = {
   pogled: (p: Pogled) => void;
   usporedi: (izgledA: Izgled | null) => void;
   podjela: (udio: number) => void;
+  /** Kopija trenutnog kadra (za spremanje slike). */
+  snimi: () => HTMLCanvasElement;
   unisti: () => void;
 };
 
@@ -695,6 +697,15 @@ export function pokreni(canvas: HTMLCanvasElement): Scena {
         podA.visible = false;
       }
       treba = true;
+    },
+    snimi() {
+      nacrtajKadar();
+      const c = document.createElement('canvas');
+      c.width = canvas.width;
+      c.height = canvas.height;
+      // drawImage odmah nakon crtanja čita još važeći WebGL međuspremnik
+      c.getContext('2d')!.drawImage(canvas, 0, 0);
+      return c;
     },
     podjela(u) {
       udio = Math.min(1, Math.max(0, u));

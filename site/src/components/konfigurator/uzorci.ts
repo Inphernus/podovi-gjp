@@ -30,7 +30,7 @@ export function nacrtaj(iz: Izgled): Tekstura {
     case 'riblja': W = Math.max(1, Math.round(CILJ_M / (w * S2))) * w * S2; H = Math.max(1, Math.round(CILJ_M / (L * S2))) * L * S2; break;
     case 'chevron': { const cw = L / S2, h = w * S2; W = Math.max(1, Math.round(CILJ_M / (2 * cw))) * 2 * cw; H = Math.max(1, Math.round(CILJ_M / h)) * h; break; }
     case 'ploce': W = Math.max(1, Math.round(CILJ_M / L)) * L; H = Math.max(1, Math.round(CILJ_M / (2 * w))) * 2 * w; break;
-    case 'tepih-monolitno': case 'tepih-sahovnica': W = H = 2; break;
+    case 'tepih-monolitno': case 'tepih-sahovnica': case 'tepih-pomak': W = H = 2; break;
     default: W = H = 2;
   }
   const P = Math.min(900, MAX_PX / Math.max(W, H));
@@ -96,6 +96,13 @@ export function nacrtaj(iz: Izgled): Tekstura {
           ctx.fill();
         }
     }
+  };
+
+  /** Zavareni spoj PVC role (rola širine 2 m = širina teksture). */
+  const vrpca = () => {
+    ctx.fillStyle = iz.vrpca ?? 'rgba(0,0,0,0.12)';
+    ctx.fillRect(0, 0, iz.vrpca ? 0.005 : 0.002, H);
+    ctx.fillRect(W - (iz.vrpca ? 0.005 : 0.002), 0, iz.vrpca ? 0.005 : 0.002, H);
   };
 
   switch (iz.uzorak) {
@@ -188,20 +195,22 @@ export function nacrtaj(iz: Izgled): Tekstura {
       ctx.fillStyle = boje[0]; ctx.fillRect(0, 0, W, H);
       sum(400, [0.05, 0.18], ['rgba(0,0,0,0.025)', 'rgba(255,255,255,0.03)'], 0.11);
       sum(9000, [0.0015, 0.004], [boje[1], boje[2], boje[2]], 0.12);
+      vrpca();
       break;
     }
     case 'pvc-jednobojni': {
       ctx.fillStyle = boje[0]; ctx.fillRect(0, 0, W, H);
       sum(500, [0.06, 0.25], ['rgba(0,0,0,0.03)', 'rgba(255,255,255,0.035)'], 0.21);
       sum(3000, [0.001, 0.003], ['rgba(0,0,0,0.05)'], 0.22);
+      vrpca();
       break;
     }
-    case 'tepih-monolitno': case 'tepih-sahovnica': {
+    case 'tepih-monolitno': case 'tepih-sahovnica': case 'tepih-pomak': {
       const sah = iz.uzorak === 'tepih-sahovnica';
       const n = Math.round(W / L);
-      for (let i = 0; i < n; i++)
+      for (let i = iz.uzorak === 'tepih-pomak' ? -1 : 0; i < n; i++)
         for (let j = 0; j < n; j++) {
-          const x = i * L, y = j * L;
+          const x = i * L + (iz.uzorak === 'tepih-pomak' && j % 2 ? L / 2 : 0), y = j * L;
           const r = rng(hash(i, j, 7));
           ctx.fillStyle = boje[0]; ctx.fillRect(x, y, L, L);
           const vodoravno = !sah || (i + j) % 2 === 0;
@@ -220,6 +229,8 @@ export function nacrtaj(iz: Izgled): Tekstura {
       ctx.fillStyle = boje[0]; ctx.fillRect(0, 0, W, H);
       sum(350, [0.08, 0.3], ['rgba(0,0,0,0.02)', 'rgba(255,255,255,0.025)'], 0.51);
       if (iz.sjaj < 0.5) sum(6000, [0.001, 0.0025], ['rgba(0,0,0,0.06)', 'rgba(255,255,255,0.05)'], 0.52);
+      if (iz.posip) sum(26000, [0.0006, 0.0014], ['rgba(0,0,0,0.16)', 'rgba(255,255,255,0.14)', 'rgba(120,110,90,0.18)'], 0.53);
+      if (iz.cips) sum(5200, [0.002, 0.0045], ['#F2F0EB', '#2E2C2A', '#8D8A84', boje[0], '#B9A27E'], 0.54);
     }
   }
   return { canvas, metri: [W, H] };

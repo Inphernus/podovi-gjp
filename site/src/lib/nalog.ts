@@ -206,6 +206,8 @@ export function prefillFromQuery(params: URLSearchParams): Answers {
   if (obloga && OBLOGE.some((o) => o.value === obloga)) out.obloga = obloga;
   const raspored = params.get('raspored');
   if (raspored && out.obloga && RASPORED_ZA.has(out.obloga) && korak('raspored').polja[0].opcije!.some((o) => o.value === raspored)) out.raspored = raspored;
+  const povrsina = params.get('povrsina');
+  if (povrsina && korak('povrsina').polja[0].opcije!.some((o) => o.value === povrsina)) out.povrsina = povrsina;
   const napomena = params.get('napomena')?.trim();
   if (napomena) out.napomena = napomena.slice(0, 500);
   return out;
@@ -263,7 +265,7 @@ export function validateStep(step: StepId, a: Answers, prilog?: File | null): Pa
 
 /** Nazivi odgovora koji su stigli iz poveznice (konfigurator, stranica usluge), za obavijest u formi. */
 export function prenesenoIzUrla(a: Answers): string[] {
-  return (['objekt', 'obloga', 'raspored'] as const).flatMap((n) => {
+  return (['objekt', 'obloga', 'raspored', 'povrsina'] as const).flatMap((n) => {
     const o = SVA_POLJA.find((p) => p.name === n)!.opcije?.find((x) => x.value === a[n]);
     return o ? [o.label] : [];
   });

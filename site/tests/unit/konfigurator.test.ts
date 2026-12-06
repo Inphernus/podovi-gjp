@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { OBLOGE, PROSTORI, alternativa, izgledOd, opisOd, ponudaZa, uskladi } from '../../src/lib/konfigurator';
+import {
+  OBLOGE, PROSTORI, alternativa, izgledOd, konfiguratorHref, opisOd, pitanjaOd, ponudaZa, povrsinaRazred, procjena, uskladi,
+} from '../../src/lib/konfigurator';
 import { prefillFromQuery, prenesenoIzUrla } from '../../src/lib/nalog';
 
 describe('konfigurator', () => {
@@ -80,5 +82,59 @@ describe('konfigurator', () => {
   it('raspored se ne prihvaća za oblogu bez rasporeda', () => {
     const a = prefillFromQuery(new URLSearchParams('obloga=epoksid&raspored=chevron'));
     expect(a.raspored).toBeUndefined();
+  });
+
+  it('širina daske pita se samo za LVT u daskama', () => {
+    const daska = uskladi({ obloga: 'lvt', polaganje: 'daska', sirina: 'siroka' });
+    expect(pitanjaOd(daska).map((p) => p.id)).toContain('sirina');
+    expect(izgledOd(daska).element).toEqual([1.5, 0.23]);
+    const riblja = uskladi({ obloga: 'lvt', polaganje: 'riblja', sirina: 'siroka' });
+    expect(pitanjaOd(riblja).map((p) => p.id)).not.toContain('sirina');
+    expect(riblja.sirina).toBeUndefined();
+  });
+
+  it('premaz s posipom je mat i dobiva sloj posipa, čips dobiva sloj čipsa', () => {
+    const posip = uskladi({ prostor: 'garaza', obloga: 'premaz', vrsta: 'epoksidni', obrada: 'posip' });
+    expect(izgledOd(posip).posip).toBe(true);
+    expect(izgledOd(posip).sjaj).toBeLessThanOrEqual(0.25);
+    expect(opisOd(posip).slojevi.some(([n]) => /posip/i.test(n))).toBe(true);
+    const cips = uskladi({ prostor: 'garaza', obloga: 'premaz', vrsta: 'epoksidni', obrada: 'cips' });
+    expect(izgledOd(cips).cips).toBe(true);
+    expect(opisOd(cips).slojevi.some(([n]) => /čips/i.test(n))).toBe(true);
+  });
+
+  it('PVC vrpca i tepih s pomakom mijenjaju izgled', () => {
+    expect(izgledOd(uskladi({ prostor: 'ordinacija', obloga: 'pvc', vrpca: 'kontrastna' })).vrpca).toBeTruthy();
+    expect(izgledOd(uskladi({ prostor: 'ured', obloga: 'tepih', raspored: 'pomak' })).uzorak).toBe('tepih-pomak');
+  });
+
+  it('procjena dodaje otpad na materijal i dane na veće površine', () => {
+    const riblja = opisOd(uskladi({ prostor: 'boravak', obloga: 'lvt', polaganje: 'riblja' }));
+    expect(procjena(riblja, 40)).toEqual({ materijal: '44–46 m²', trajanje: riblja.trajanje });
+    const ep = opisOd(uskladi({ prostor: 'garaza', obloga: 'premaz', vrsta: 'epoksidni' }));
+    expect(procjena(ep, 120)).toEqual({ materijal: '120 m²', trajanje: '4–5 dana' });
+    expect(procjena(ep, 0)).toBeNull();
+    expect(procjena(ep, Number.NaN)).toBeNull();
+  });
+
+  it('površina ide u formu kao razred i u napomenu', () => {
+    expect(povrsinaRazred(50)).toBe('do-50');
+    expect(povrsinaRazred(51)).toBe('50-150');
+    expect(povrsinaRazred(2000)).toBe('preko-1500');
+    const s = uskladi({ prostor: 'garaza', obloga: 'premaz', vrsta: 'epoksidni' });
+    const a = prefillFromQuery(new URL(ponudaZa(s, 120), 'http://x').searchParams);
+    expect(a.povrsina).toBe('50-150');
+    expect(a.napomena).toMatch(/Površina oko 120 m²\.$/);
+    expect(new URL(ponudaZa(s, -3), 'http://x').searchParams.get('povrsina')).toBeNull();
+  });
+
+  it('stranice usluga vode u konfigurator s tom oblogom', () => {
+    expect(konfiguratorHref('pvc-podovi')).toBe('/konfigurator/?prostor=ordinacija&obloga=pvc&zavrsetak=holker');
+    expect(konfiguratorHref('nepostojeca')).toBeNull();
+    for (const slug of ['lvt-vinil', 'laminat', 'pvc-podovi', 'tepih-ploce', 'epoksidni-podovi']) {
+      const q = new URL(konfiguratorHref(slug)!, 'http://x').searchParams;
+      const s = uskladi(Object.fromEntries(q));
+      expect(s.obloga).toBe(q.get('obloga'));
+    }
   });
 });

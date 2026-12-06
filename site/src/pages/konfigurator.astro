@@ -1,28 +1,28 @@
 ---
-// Konfigurator poda (probna verzija): 3D prostor iz kuta, nije u navigaciji ni u tražilicama.
+// Konfigurator poda: 3D prostor iz kuta, opis slojeva i postupka, prijenos odabira u formu.
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
-  title="Složi svoj pod | Podovi GJP"
-  description="Odaberi prostor, oblogu i izvedbu i pogledaj kako bi pod izgledao u prostoru."
+  title="Složite svoj pod u 3D prostoru"
+  description="Odaberite prostor, oblogu i način polaganja i pogledajte pod u 3D prostoru, slojeve, postupak izvedbe i okvirnu količinu materijala."
   canonicalPath="/konfigurator/"
-  noindex
 >
   <section class="konf">
     <header class="konf-uvod">
-      <h1>Složi svoj pod</h1>
-      <p>Odaberi prostor, oblogu i izvedbu. Prostor se mijenja odmah, a ispod vidiš od čega se pod sastoji i kako ga izvodimo.</p>
+      <h1>Složite svoj pod</h1>
+      <p>Odaberite prostor, oblogu i izvedbu. Prostor se mijenja odmah, a ispod vidite od čega se pod sastoji i kako ga izvodimo.</p>
     </header>
 
     <div class="konf-raspored">
       <div class="konf-lijevo">
       <div class="konf-pozornica">
         <div class="konf-scena" data-scena>
+          <img class="konf-poster" data-poster src="/konfigurator/boravak.jpg" alt="" width="1200" height="825" decoding="async" />
           <canvas data-platno role="img" aria-label="3D prikaz prostora s odabranim podom"></canvas>
-          <p class="konf-ucitavanje" data-ucitavanje>Učitavam prostor…</p>
+          <p class="konf-ucitavanje" data-ucitavanje>Učitavam 3D prikaz…</p>
           <p class="konf-oznaka" data-oznaka aria-live="polite"></p>
-          <p class="konf-pomoc" data-pomoc><span class="konf-mis">Povuci mišem za pogled iz drugog kuta</span><span class="konf-prst">Povuci prstom lijevo ili desno</span></p>
+          <p class="konf-pomoc" data-pomoc><span class="konf-mis">Povucite mišem za pogled iz drugog kuta</span><span class="konf-prst">Povucite prstom lijevo ili desno</span></p>
           <div class="konf-usporedba" data-usporedba hidden>
             <span class="konf-podjela" data-crta aria-hidden="true"></span>
             <p class="konf-varijanta konf-varijanta-a" data-oznaka-a></p>
@@ -40,7 +40,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <button type="button" class="konf-usporedi" data-usporedi aria-pressed="false">Usporedi<span class="konf-duze"> dvije varijante</span></button>
         </div>
       </div>
-        <p class="konf-uputa" data-uputa hidden>Lijevo je zaključana varijanta A. Promijeni izbor desno i varijanta B se mijenja uživo.</p>
+        <p class="konf-uputa" data-uputa hidden>Lijevo je zaključana varijanta A. Promijenite izbor desno i varijanta B se mijenja uživo.</p>
         <p class="konf-napomena">Prikaz je ilustracija rasporeda, izvedbe i tona, ne fotografija točnog dekora. Uzorke donosimo na izmjeru.</p>
       </div>
 
@@ -58,16 +58,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </div>
       <div class="konf-kartica konf-sazetak">
         <h2 data-naslov-sazetka>Tvoj pod</h2>
+        <label class="konf-m2">
+          <span>Površina prostora</span>
+          <span class="konf-m2-polje"><input type="number" inputmode="decimal" min="1" max="100000" step="any" placeholder="npr. 45" data-m2 /> m²</span>
+        </label>
         <dl>
           <div><dt>Okvirno trajanje</dt><dd data-trajanje></dd></div>
           <div><dt>Otpad materijala</dt><dd data-otpad></dd></div>
+          <div data-materijal-red hidden><dt>Materijal s otpadom</dt><dd data-materijal></dd></div>
         </dl>
         <div data-savjeti></div>
         <div class="konf-akcije">
           <a class="konf-cta" data-cta href="/zatrazi-ponudu/">Zatraži ponudu za ovaj pod</a>
           <button type="button" class="konf-dijeli" data-dijeli>Kopiraj poveznicu</button>
+          <button type="button" class="konf-dijeli" data-slika>Spremi sliku</button>
         </div>
-        <p class="konf-sitno">Trajanje vrijedi okvirno za oko 50 m² na suhoj podlozi. Točan rok dajemo nakon izmjere.</p>
+        <p class="konf-sitno" data-sitno>Trajanje vrijedi okvirno za oko 50 m² na suhoj podlozi. Točan rok dajemo nakon izmjere.</p>
       </div>
     </div>
   </section>
@@ -75,7 +81,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <script>
   import {
-    PROSTORI, uskladi, alternativa, oblogaOd, prostorOd, tonoviOd, izgledOd, opisOd, ponudaZa,
+    PROSTORI, uskladi, alternativa, oblogaOd, prostorOd, tonoviOd, izgledOd, opisOd, ponudaZa, pitanjaOd, procjena,
     type Stanje, type Opcija, type Ton,
   } from '../lib/konfigurator';
   import type { Pogled, Scena } from '../components/konfigurator/scena';
@@ -84,7 +90,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   const forma = $<HTMLFormElement>('[data-izbor]');
   const platno = $<HTMLCanvasElement>('[data-platno]');
 
-  let stanje: Stanje = uskladi(Object.fromEntries(new URLSearchParams(location.search)));
+  const pocetniUrl = new URLSearchParams(location.search);
+  let stanje: Stanje = uskladi(Object.fromEntries(pocetniUrl));
+  const poljeM2 = $<HTMLInputElement>('[data-m2]');
+  if (pocetniUrl.get('m2')) poljeM2.value = pocetniUrl.get('m2')!;
+  const m2 = () => (poljeM2.value ? Number(poljeM2.value.replace(',', '.')) : NaN);
+  $<HTMLImageElement>('[data-poster]').src = `/konfigurator/${stanje.prostor}.jpg`;
   let scena: Scena | null = null;
   let stanjeA: Stanje | null = null;
   let pogled: Pogled = 'prostor';
@@ -112,7 +123,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     const dijelovi = [
       grupa(br++, 'prostor', 'Prostor', PROSTORI, stanje.prostor),
       grupa(br++, 'obloga', 'Obloga', prostor.obloge.map((id) => ({ id, naziv: oblogaOd(uskladi({ prostor: prostor.id, obloga: id })).naziv })), ob.id),
-      ...ob.pitanja.map((p) => grupa(br++, p.id, p.naslov, p.opcije, stanje[p.id])),
+      ...pitanjaOd(stanje).map((p) => grupa(br++, p.id, p.naslov, p.opcije, stanje[p.id])),
       grupa(br++, 'ton', 'Ton', tonoviOd(stanje), stanje.ton),
     ];
     forma.innerHTML = dijelovi.join('');
@@ -127,15 +138,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     $('[data-naslov-sazetka]').textContent = naslov;
     $('[data-slojevi]').innerHTML = opis.slojevi.map(([n, d]) => `<li><b>${esc(n)}</b><span>${esc(d)}</span></li>`).join('');
     $('[data-koraci]').innerHTML = opis.koraci.map((k) => `<li>${esc(k)}</li>`).join('');
-    $('[data-trajanje]').textContent = opis.trajanje;
+    const pr = procjena(opis, m2());
+    $('[data-trajanje]').textContent = pr?.trajanje ?? opis.trajanje;
     $('[data-otpad]').textContent = opis.otpad;
+    $<HTMLElement>('[data-materijal-red]').hidden = !pr;
+    $('[data-materijal]').textContent = pr?.materijal ?? '';
+    $('[data-sitno]').textContent = pr
+      ? `Procjena za ${Math.round(m2())} m² na suhoj podlozi. Točnu količinu i rok dajemo nakon izmjere.`
+      : 'Trajanje vrijedi okvirno za oko 50 m² na suhoj podlozi. Upišite površinu za procjenu materijala.';
     $('[data-savjeti]').innerHTML = opis.savjeti.map((t) => `<p class="konf-savjet">${esc(t)}</p>`).join('');
-    $<HTMLAnchorElement>('[data-cta]').href = ponudaZa(stanje);
-    history.replaceState(null, '', `?${new URLSearchParams(stanje)}`);
+    $<HTMLAnchorElement>('[data-cta]').href = ponudaZa(stanje, pr ? m2() : undefined);
+    history.replaceState(null, '', `?${new URLSearchParams({ ...stanje, ...(pr ? { m2: String(m2()) } : {}) })}`);
     scena?.postavi(stanje.prostor, izgledOd(stanje), opis.slojevi.map(([n]) => n));
     if (stanjeA) {
       $('[data-oznaka-b]').innerHTML = `<b>B</b><span>: ${esc(naslov)}</span>`;
-      $('[data-uputa]').innerHTML = `<b>A:</b> ${esc(velikaSlova(opisOd(stanjeA).naslov))}<br><b>B:</b> ${esc(naslov)}<span class="konf-duze"><br>Lijevo je zaključana varijanta A. Promijeni izbor i varijanta B se mijenja uživo.</span>`;
+      $('[data-uputa]').innerHTML = `<b>A:</b> ${esc(velikaSlova(opisOd(stanjeA).naslov))}<br><b>B:</b> ${esc(naslov)}<span class="konf-duze"><br>Lijevo je zaključana varijanta A. Promijenite izbor i varijanta B se mijenja uživo.</span>`;
     }
   }
 
@@ -192,6 +209,35 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     forma.querySelector<HTMLInputElement>(`input[name="${fokus}"]:checked`)?.focus();
   });
 
+  poljeM2.addEventListener('input', osvjezi);
+
+  $('[data-slika]').addEventListener('click', async () => {
+    if (!scena) return;
+    const kadar = scena.snimi();
+    const w = kadar.width, h = kadar.height, traka = Math.round(w * 0.085);
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h + traka;
+    const ctx = c.getContext('2d')!;
+    ctx.drawImage(kadar, 0, 0);
+    ctx.fillStyle = '#2B2420';
+    ctx.fillRect(0, h, w, traka);
+    await document.fonts.ready;
+    const rub = traka * 0.45;
+    ctx.fillStyle = '#EFEFEC';
+    ctx.font = `700 ${Math.round(traka * 0.34)}px Archivo, sans-serif`;
+    ctx.textBaseline = 'middle';
+    ctx.fillText('PODOVI GJP', rub, h + traka / 2);
+    ctx.font = `500 ${Math.round(traka * 0.24)}px Archivo, sans-serif`;
+    ctx.fillStyle = '#C99A66';
+    ctx.textAlign = 'right';
+    const opis = opisOd(stanje).naslov;
+    ctx.fillText(opis.charAt(0).toUpperCase() + opis.slice(1), w - rub, h + traka / 2, w * 0.68);
+    const a = document.createElement('a');
+    a.download = 'moj-pod-podovi-gjp.jpg';
+    a.href = c.toDataURL('image/jpeg', 0.9);
+    a.click();
+  });
+
   const dijeli = $<HTMLButtonElement>('[data-dijeli]');
   dijeli.addEventListener('click', async () => {
     try {
@@ -212,6 +258,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       scena = pokreni(platno);
       scena.postavi(stanje.prostor, izgledOd(stanje), opisOd(stanje).slojevi.map(([n]) => n));
       $('[data-ucitavanje]').remove();
+      requestAnimationFrame(() => requestAnimationFrame(() => $('[data-poster]').classList.add('skriven')));
     })
     .catch(() => {
       $('[data-ucitavanje]').textContent = 'Preglednik ne može prikazati 3D prostor, ali opis poda ispod vrijedi.';
@@ -240,7 +287,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
   .konf-scena canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
   .konf-scena canvas:active { cursor: grabbing; }
-  .konf-ucitavanje { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 1rem; text-align: center; color: var(--muted-foreground); }
+  .konf-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.4s; }
+  .konf-poster.skriven { opacity: 0; pointer-events: none; }
+  .konf-ucitavanje {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 0.45rem 0.9rem;
+    border-radius: 999px; background: rgb(255 255 255 / 0.88); color: var(--wenge); font-size: 0.85rem; text-align: center;
+  }
+  .konf-m2 { display: grid; gap: 0.35rem; margin: 0 0 1rem; font-size: 0.85rem; color: #B8B2A9; }
+  .konf-m2-polje { display: flex; align-items: center; gap: 0.5rem; color: var(--gips); font-size: 1rem; }
+  .konf-m2 input {
+    width: 8rem; min-height: 44px; padding: 0 0.8rem; border-radius: 0.6rem; font: inherit; font-size: 1.1rem;
+    background: rgb(255 255 255 / 0.08); color: var(--gips); border: 1px solid rgb(239 239 236 / 0.35);
+  }
+  .konf-m2 input:focus-visible { outline: 2px solid var(--hrast-svijetli); outline-offset: 2px; }
   .konf-oznaka {
     position: absolute; left: 1rem; bottom: 1rem; margin: 0; max-width: calc(100% - 2rem);
     padding: 0.45rem 0.85rem; border-radius: 999px;

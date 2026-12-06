@@ -1,0 +1,48 @@
+---
+// Naslovna: poziv u konfigurator. Statična slika (snimka konfiguratora), bez 3D koda na naslovnoj.
+import { getImage } from 'astro:assets';
+import HoverGumb from '../ui/HoverGumb.astro';
+import slika from '../../assets/konfigurator/naslovna.jpg';
+
+const href = '/konfigurator/?prostor=boravak&obloga=parket&polaganje=riblja&ton=prirodni';
+const img = await getImage({ src: slika, widths: [560, 900, 1200], format: 'webp', quality: 70 });
+---
+
+<section class="kp" aria-labelledby="kp-naslov">
+  <div class="wrap kp-grid">
+    <a class="kp-slika" href={href} data-reveal tabindex="-1" aria-hidden="true">
+      <img src={img.src} srcset={img.srcSet.attribute} sizes="(max-width: 900px) 100vw, 58vw" alt="" width="1200" height="825" loading="lazy" decoding="async" />
+      <span class="kp-oznaka">Gotovi parket, riblja kost, prirodni hrast</span>
+    </a>
+    <div class="kp-tekst" data-reveal style="--d:0.08s">
+      <h2 id="kp-naslov">Pogledajte pod prije nego što ga položimo</h2>
+      <p>Odaberite prostor, oblogu i način polaganja i odmah vidite kako pod izgleda u prostoru, od čega se sastoji i koliko traje izvedba. Odabir zatim pošaljete kao upit, bez ponovnog upisivanja.</p>
+      <ul>
+        <li><b>Holker ili lajsna</b> pogled izbliza na spoj poda i zida</li>
+        <li><b>Slojevi poda</b> od obloge do estriha, s postupkom izvedbe</li>
+        <li><b>Usporedba</b> dvije varijante jedna uz drugu</li>
+      </ul>
+      <HoverGumb href={href} tekst="Složite svoj pod" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .kp { padding-block: var(--sekcija); }
+  .kp-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+  .kp-slika { position: relative; display: block; border-radius: var(--radijus); overflow: hidden; box-shadow: 0 30px 60px -30px rgb(43 36 32 / 0.45); }
+  .kp-slika img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 825; object-fit: cover; }
+  .kp-oznaka {
+    position: absolute; left: 1rem; bottom: 1rem; padding: 0.45rem 0.85rem; border-radius: 999px;
+    background: rgb(43 36 32 / 0.82); color: var(--gips); font-size: 0.9rem; font-weight: 500;
+  }
+  .kp-tekst h2 { font-size: var(--h2); line-height: 1.02; letter-spacing: -0.02em; margin: 0 0 1rem; }
+  .kp-tekst p { color: var(--muted-foreground); font-size: 1.08rem; margin: 0 0 1.25rem; max-width: 34rem; }
+  .kp-tekst ul { list-style: none; margin: 0 0 1.75rem; padding: 0; display: grid; gap: 0.6rem; }
+  .kp-tekst li { padding-left: 1rem; border-left: 3px solid var(--hrast); }
+  .kp-tekst li b { display: block; font-weight: 600; }
+  @media (max-width: 900px) {
+    .kp-grid { grid-template-columns: 1fr; }
+    .kp-oznaka { left: 0.6rem; bottom: 0.6rem; font-size: 0.75rem; padding: 0.3rem 0.65rem; }
+  }
+</style>

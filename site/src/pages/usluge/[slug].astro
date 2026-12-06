@@ -9,6 +9,7 @@ import ReferenceSekcija from '../../components/astro/ReferenceSekcija.astro';
 import HoverGumb from '../../components/ui/HoverGumb.astro';
 import { serviceSchema, breadcrumbSchema } from '../../lib/schema';
 import { ponudaHref } from '../../lib/obloge';
+import { konfiguratorHref } from '../../lib/konfigurator';
 import { UZORCI, UZORCI_PO_USLUZI, renderUzorakSvg } from '../../lib/uzorci';
 import { site } from '../../lib/site';
 import lvt from '../../assets/kategorije/lvt-chevron.jpg';
@@ -87,6 +88,13 @@ const tel = `tel:${site.telefon.replace(/\s/g, '')}`;
           <HoverGumb href={ponudaHref(usluga.id)} tekst="Zatraži ponudu" />
           <a class="tel" href={tel}>ili nazovite {site.telefon}</a>
         </div>
+        {konfiguratorHref(usluga.id) && (
+          <a class="kartica kartica-3d" href={konfiguratorHref(usluga.id)!} data-konfigurator>
+            <img src={`/konfigurator/${new URLSearchParams(konfiguratorHref(usluga.id)!.split('?')[1]).get('prostor')}.jpg`} alt="" width="1200" height="825" loading="lazy" decoding="async" />
+            <span class="kartica-naslov">Pogledajte u prostoru</span>
+            <span>Složite ovaj pod u 3D prostoru, usporedite izvedbe i pogledajte slojeve.</span>
+          </a>
+        )}
       </aside>
     </div>
 
@@ -158,7 +166,14 @@ const tel = `tel:${site.telefon.replace(/\s/g, '')}`;
   .prose :global(h2) { font-size: 1.9rem; font-stretch: 75%; margin: 2.5rem 0 0.75rem; line-height: 1.1; }
   .prose :global(p) { margin: 0 0 1rem; }
   .strana { grid-column: 9 / span 4; }
-  .kartica { position: sticky; top: 1.5rem; padding: 1.75rem; border-radius: var(--radijus); background: #fff; }
+  .strana { position: sticky; top: 1.5rem; align-self: start; display: grid; gap: 1rem; }
+  .kartica { padding: 1.75rem; border-radius: var(--radijus); background: #fff; }
+  .kartica-3d { display: grid; gap: 0.5rem; color: var(--gips); background: var(--wenge); text-decoration: none; overflow: hidden; padding-top: 0; }
+  .kartica-3d img { width: calc(100% + 3.5rem); max-width: none; height: 9rem; margin: 0 -1.75rem 0.75rem; object-fit: cover; }
+  .kartica-3d span:not(.kartica-naslov) { color: #DCD6CD; }
+  .kartica-3d .kartica-naslov { margin: 0; text-decoration: underline; text-decoration-color: var(--hrast-svijetli); text-underline-offset: 0.2em; }
+  .kartica-3d:hover .kartica-naslov { text-decoration-thickness: 2px; }
+  .kartica-3d:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
   .kartica-naslov { margin: 0 0 0.6rem; font-size: 1.6rem; font-weight: 800; font-stretch: 70%; line-height: 1.05; }
   .kartica p:not(.kartica-naslov) { margin: 0 0 1.25rem; color: var(--muted-foreground); }
   .tel { display: block; margin-top: 1rem; color: inherit; font-weight: 600; font-size: 0.95rem; }
@@ -194,6 +209,6 @@ const tel = `tel:${site.telefon.replace(/\s/g, '')}`;
   @media (max-width: 900px) {
     .tijelo, .pn { grid-template-columns: minmax(0, 1fr); }
     .glavno, .strana { grid-column: 1; }
-    .kartica { position: static; }
+    .strana { position: static; }
   }
 </style>
