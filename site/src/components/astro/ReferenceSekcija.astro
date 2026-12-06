@@ -2,6 +2,7 @@
 import ReferencaKartica from './ReferencaKartica.astro';
 import { getReference } from '../../lib/reference';
 import type { ReferencaFilter } from '../../lib/reference-filter';
+import { REFERENCE_JAVNE } from '../../lib/vidljivost';
 
 interface Props {
   naslov: string;
@@ -10,7 +11,7 @@ interface Props {
 }
 
 const { naslov, filter, oznaka } = Astro.props;
-const reference = await getReference(filter);
+const reference = REFERENCE_JAVNE ? await getReference(filter) : [];
 const data = oznaka === 'istaknute' ? { 'data-reference-istaknute': '' } : { 'data-povezane-reference': '' };
 ---
 

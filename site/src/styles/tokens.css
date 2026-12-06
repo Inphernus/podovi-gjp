@@ -135,6 +135,12 @@
 .js-reveal [data-reveal='slika'].vidljivo { clip-path: inset(0 round var(--radijus)); }
 .js-reveal [data-reveal='slika'].vidljivo img { transform: none; }
 
+/* Fiksni uzorak (chevron parket u linijama) na svijetloj pozadini stranice; bijeli i tamni paneli ga prekrivaju */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: url('/uzorak-chevron.svg') 0 0 / 112px 22px repeat;
+}
+
 .wrap {
   max-width: 1360px;
   margin-inline: auto;

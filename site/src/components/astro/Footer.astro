@@ -3,7 +3,7 @@
 // slojevita staklena ploha, stupci poveznica i obvezni podaci društva (čl. 21. ZTD-a, čl. 6. Zakona o elektroničkoj trgovini).
 import HoverGumb from '../ui/HoverGumb.astro';
 import { getCollection } from 'astro:content';
-import { SAVJETI_JAVNI } from '../../lib/vidljivost';
+import { SAVJETI_JAVNI, REFERENCE_JAVNE } from '../../lib/vidljivost';
 import logo from '../../../public/logo.svg?raw';
 import { site } from '../../lib/site';
 
@@ -19,7 +19,7 @@ const stupci = [
     naslov: 'Podovi GJP',
     linkovi: [
       { href: '/o-nama/', tekst: 'O nama' },
-      { href: '/reference/', tekst: 'Reference' },
+      ...(REFERENCE_JAVNE ? [{ href: '/reference/', tekst: 'Reference' }] : []),
       ...(SAVJETI_JAVNI ? [{ href: '/savjeti/', tekst: 'Savjeti' }] : []),
       { href: '/kontakt/', tekst: 'Kontakt' },
       { href: '/zatrazi-ponudu/', tekst: 'Radni nalog' },

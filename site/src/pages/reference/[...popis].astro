@@ -1,11 +1,17 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Breadcrumbs from '../components/astro/Breadcrumbs.astro';
-import ReferencaKartica from '../components/astro/ReferencaKartica.astro';
-import CtaTraka from '../components/astro/CtaTraka.astro';
-import { getReference } from '../lib/reference';
-import { OBJEKTI } from '../lib/objekti';
-import { breadcrumbSchema } from '../lib/schema';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/astro/Breadcrumbs.astro';
+import ReferencaKartica from '../../components/astro/ReferencaKartica.astro';
+import CtaTraka from '../../components/astro/CtaTraka.astro';
+import { getReference } from '../../lib/reference';
+import { OBJEKTI } from '../../lib/objekti';
+import { breadcrumbSchema } from '../../lib/schema';
+import { REFERENCE_JAVNE } from '../../lib/vidljivost';
+
+// Kao kod savjeta: dok reference nisu javne, /reference/ se uopće ne generira (nema je ni u sitemapu)
+export function getStaticPaths() {
+  return REFERENCE_JAVNE ? [{ params: { popis: undefined } }] : [];
+}
 
 const sve = await getReference();
 const grupe = OBJEKTI.map((o) => ({ ...o, reference: sve.filter((r) => r.data.tipObjekta === o.value) })).filter((g) => g.reference.length);

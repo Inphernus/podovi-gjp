@@ -1,6 +1,7 @@
 ---
 import InfoStranica from '../components/astro/InfoStranica.astro';
 import CtaTraka from '../components/astro/CtaTraka.astro';
+import { REFERENCE_JAVNE } from '../lib/vidljivost';
 // TODO-kum: od kada firma radi, veličina ekipe, certifikati i članstva (specifikacija §11)
 ---
 
@@ -29,7 +30,9 @@ import CtaTraka from '../components/astro/CtaTraka.astro';
     Investitore, projektante i građevinske tvrtke: zdravstvene i obrazovne ustanove, hotele, urede, sportske i
     industrijske objekte te veće stambene projekte. Radimo i kao podizvođač za podopolagačke radove po troškovniku.
   </p>
-  <p>Pogledajte <a href="/reference/">reference</a> ili nam pošaljite <a href="/zatrazi-ponudu/">radni nalog</a>.</p>
+  <p>
+    {REFERENCE_JAVNE ? <>Pogledajte <a href="/reference/">reference</a> ili nam pošaljite <a href="/zatrazi-ponudu/">radni nalog</a>.</> : <>Pošaljite nam <a href="/zatrazi-ponudu/">radni nalog</a> s osnovnim podacima o prostoru.</>}
+  </p>
 
   <CtaTraka slot="poslije" />
 </InfoStranica>

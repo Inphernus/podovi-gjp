@@ -4,7 +4,7 @@
 // Na mobitelu se ista pilula proširi u karticu s poveznicama i CTA-om preko cijele širine. Samo CSS i mali skript, bez islanda.
 import logo from '../../../public/logo.svg?raw';
 import { site } from '../../lib/site';
-import { SAVJETI_JAVNI } from '../../lib/vidljivost';
+import { SAVJETI_JAVNI, REFERENCE_JAVNE } from '../../lib/vidljivost';
 import { getImage } from 'astro:assets';
 import lvt from '../../assets/kategorije/lvt-chevron.jpg';
 import tepih from '../../assets/kategorije/tepih-ploce.jpg';
@@ -17,7 +17,7 @@ const nav = [
   { href: '/savjeti/', tekst: 'Savjeti' },
   { href: '/o-nama/', tekst: 'O nama' },
   { href: '/kontakt/', tekst: 'Kontakt' },
-].filter((n) => SAVJETI_JAVNI || n.href !== '/savjeti/');
+].filter((n) => (SAVJETI_JAVNI || n.href !== '/savjeti/') && (REFERENCE_JAVNE || n.href !== '/reference/'));
 const trenutna = Astro.url.pathname;
 const tel = `tel:${site.telefon.replace(/\s/g, '')}`;
 // Četiri glavna sustava kao pločice u otvorenom mobilnom izborniku (male WebP sličice, učitavaju se tek kad se izbornik otvori)
