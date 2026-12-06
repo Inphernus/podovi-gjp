@@ -204,6 +204,10 @@ export function prefillFromQuery(params: URLSearchParams): Answers {
   const obloga = params.get('obloga');
   if (objekt && OBJEKTI.some((o) => o.value === objekt)) out.objekt = objekt;
   if (obloga && OBLOGE.some((o) => o.value === obloga)) out.obloga = obloga;
+  const raspored = params.get('raspored');
+  if (raspored && out.obloga && RASPORED_ZA.has(out.obloga) && korak('raspored').polja[0].opcije!.some((o) => o.value === raspored)) out.raspored = raspored;
+  const napomena = params.get('napomena')?.trim();
+  if (napomena) out.napomena = napomena.slice(0, 500);
   return out;
 }
 
@@ -255,6 +259,14 @@ export function validateStep(step: StepId, a: Answers, prilog?: File | null): Pa
     else if (prilog.size > MAX_PRILOG_BYTES) greske.prilog = 'Prilog je veći od 8 MB. Pošaljite manju datoteku ili nam je pošaljite e-mailom.';
   }
   return greske;
+}
+
+/** Nazivi odgovora koji su stigli iz poveznice (konfigurator, stranica usluge), za obavijest u formi. */
+export function prenesenoIzUrla(a: Answers): string[] {
+  return (['objekt', 'obloga', 'raspored'] as const).flatMap((n) => {
+    const o = SVA_POLJA.find((p) => p.name === n)!.opcije?.find((x) => x.value === a[n]);
+    return o ? [o.label] : [];
+  });
 }
 
 export function pocetniKorak(a: Answers): StepId {

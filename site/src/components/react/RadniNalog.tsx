@@ -4,7 +4,7 @@ import * as React from 'react';
 import Choicebox from '../ui/choicebox';
 import {
   STEPS, PRILOG_EXT, visibleSteps, nextStep, prevStep, prefillFromQuery, validateStep, toFormData, nalogSummary,
-  loadAnswers, loadKorak, saveAnswers, pocetniKorak, poljeVidljivo, type Answers, type StepId, type FieldName, type Polje,
+  loadAnswers, loadKorak, saveAnswers, pocetniKorak, prenesenoIzUrla, poljeVidljivo, type Answers, type StepId, type FieldName, type Polje,
 } from '../../lib/nalog';
 
 type Greske = Partial<Record<FieldName | 'prilog', string>>;
@@ -24,6 +24,7 @@ export default function RadniNalog({ telefon }: { telefon: string }) {
   const naslovRef = React.useRef<HTMLHeadingElement>(null);
   const fileRef = React.useRef<HTMLInputElement>(null);
   const [ucitano, setUcitano] = React.useState(false);
+  const [preneseno, setPreneseno] = React.useState<string[]>([]);
   const fokusiraj = React.useRef(false);
   const dirao = React.useRef(false);
 
@@ -50,6 +51,7 @@ export default function RadniNalog({ telefon }: { telefon: string }) {
     const spremljeniKorak = loadKorak(storage());
     const nastavi = Object.keys(prefill).length === 0 && spremljeniKorak && visibleSteps(pocetni).includes(spremljeniKorak);
     setA(pocetni);
+    setPreneseno(prenesenoIzUrla(prefill));
     setKorak(nastavi ? spremljeniKorak : pocetniKorak(pocetni));
     setUcitano(true);
     preuzmiStranicu();
@@ -185,6 +187,12 @@ export default function RadniNalog({ telefon }: { telefon: string }) {
             <div className="h-1 origin-left bg-primary transition-transform duration-300" style={{ transform: `scaleX(${redni / vidljivi.length})` }} />
           </div>
         </div>
+
+        {preneseno.length > 0 ? (
+          <p className="mb-6 border-l-2 border-primary bg-[#E8E3DB] px-4 py-3" role="status">
+            Već smo upisali: <strong>{preneseno.join(', ')}</strong>. Odgovorite na preostala pitanja, a upisano možete promijeniti u radnom nalogu.
+          </p>
+        ) : null}
 
         <div key={korak} className="nalog-korak">
           <h2 ref={naslovRef} tabIndex={-1} className="mb-5 text-[clamp(1.9rem,4vw,2.8rem)] outline-none">{def.pitanje}</h2>

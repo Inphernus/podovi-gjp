@@ -1,0 +1,384 @@
+---
+// Konfigurator poda (probna verzija): 3D prostor iz kuta, nije u navigaciji ni u tražilicama.
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Složi svoj pod | Podovi GJP"
+  description="Odaberi prostor, oblogu i izvedbu i pogledaj kako bi pod izgledao u prostoru."
+  canonicalPath="/konfigurator/"
+  noindex
+>
+  <section class="konf">
+    <header class="konf-uvod">
+      <h1>Složi svoj pod</h1>
+      <p>Odaberi prostor, oblogu i izvedbu. Prostor se mijenja odmah, a ispod vidiš od čega se pod sastoji i kako ga izvodimo.</p>
+    </header>
+
+    <div class="konf-raspored">
+      <div class="konf-lijevo">
+      <div class="konf-pozornica">
+        <div class="konf-scena" data-scena>
+          <canvas data-platno role="img" aria-label="3D prikaz prostora s odabranim podom"></canvas>
+          <p class="konf-ucitavanje" data-ucitavanje>Učitavam prostor…</p>
+          <p class="konf-oznaka" data-oznaka aria-live="polite"></p>
+          <p class="konf-pomoc" data-pomoc><span class="konf-mis">Povuci mišem za pogled iz drugog kuta</span><span class="konf-prst">Povuci prstom lijevo ili desno</span></p>
+          <div class="konf-usporedba" data-usporedba hidden>
+            <span class="konf-podjela" data-crta aria-hidden="true"></span>
+            <p class="konf-varijanta konf-varijanta-a" data-oznaka-a></p>
+            <p class="konf-varijanta konf-varijanta-b" data-oznaka-b></p>
+            <input type="range" min="5" max="95" value="50" data-klizac aria-label="Podjela između varijante A i B" />
+          </div>
+        </div>
+        <div class="konf-alati">
+          <div class="konf-pogledi" role="group" aria-label="Pogled">
+            <button type="button" data-pogled="prostor" aria-pressed="true">Cijeli prostor</button>
+            <button type="button" data-pogled="spoj" aria-pressed="false">Spoj sa zidom</button>
+            <button type="button" data-pogled="detalj" aria-pressed="false">Detalj poda</button>
+            <button type="button" data-pogled="slojevi" aria-pressed="false">Slojevi</button>
+          </div>
+          <button type="button" class="konf-usporedi" data-usporedi aria-pressed="false">Usporedi<span class="konf-duze"> dvije varijante</span></button>
+        </div>
+      </div>
+        <p class="konf-uputa" data-uputa hidden>Lijevo je zaključana varijanta A. Promijeni izbor desno i varijanta B se mijenja uživo.</p>
+        <p class="konf-napomena">Prikaz je ilustracija rasporeda, izvedbe i tona, ne fotografija točnog dekora. Uzorke donosimo na izmjeru.</p>
+      </div>
+
+      <form class="konf-izbor" data-izbor onsubmit="return false"></form>
+    </div>
+
+    <div class="konf-rezultat">
+      <div class="konf-kartica konf-slojevi">
+        <h2>Od čega se sastoji</h2>
+        <ol data-slojevi></ol>
+      </div>
+      <div class="konf-kartica konf-postupak">
+        <h2>Kako ga izvodimo</h2>
+        <ol data-koraci></ol>
+      </div>
+      <div class="konf-kartica konf-sazetak">
+        <h2 data-naslov-sazetka>Tvoj pod</h2>
+        <dl>
+          <div><dt>Okvirno trajanje</dt><dd data-trajanje></dd></div>
+          <div><dt>Otpad materijala</dt><dd data-otpad></dd></div>
+        </dl>
+        <div data-savjeti></div>
+        <div class="konf-akcije">
+          <a class="konf-cta" data-cta href="/zatrazi-ponudu/">Zatraži ponudu za ovaj pod</a>
+          <button type="button" class="konf-dijeli" data-dijeli>Kopiraj poveznicu</button>
+        </div>
+        <p class="konf-sitno">Trajanje vrijedi okvirno za oko 50 m² na suhoj podlozi. Točan rok dajemo nakon izmjere.</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import {
+    PROSTORI, uskladi, alternativa, oblogaOd, prostorOd, tonoviOd, izgledOd, opisOd, ponudaZa,
+    type Stanje, type Opcija, type Ton,
+  } from '../lib/konfigurator';
+  import type { Pogled, Scena } from '../components/konfigurator/scena';
+
+  const $ = <T extends Element>(s: string) => document.querySelector(s) as T;
+  const forma = $<HTMLFormElement>('[data-izbor]');
+  const platno = $<HTMLCanvasElement>('[data-platno]');
+
+  let stanje: Stanje = uskladi(Object.fromEntries(new URLSearchParams(location.search)));
+  let scena: Scena | null = null;
+  let stanjeA: Stanje | null = null;
+  let pogled: Pogled = 'prostor';
+  const velikaSlova = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+  const esc = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+  function grupa(br: number, id: string, naslov: string, opcije: (Opcija | Ton)[], odabrano: string) {
+    const tonovi = opcije.some((o) => 'boje' in o);
+    const gumbi = opcije
+      .map((o) => {
+        const uzorak = 'boje' in o
+          ? `<i style="background:${o.boje.length > 1 ? `radial-gradient(circle at 30% 30%, ${o.boje[2] ?? o.boje[1]} 0 12%, transparent 13%), radial-gradient(circle at 68% 62%, ${o.boje[1]} 0 10%, transparent 11%), ` : ''}${o.boje[0]}"></i>`
+          : '';
+        return `<label class="konf-opcija"><input type="radio" name="${id}" value="${o.id}" ${o.id === odabrano ? 'checked' : ''}/>${uzorak}<span>${esc(o.naziv)}</span></label>`;
+      })
+      .join('');
+    return `<fieldset><legend><span>${br}</span> ${esc(naslov)}</legend><div class="konf-opcije${tonovi ? ' konf-tonovi' : ''}">${gumbi}</div></fieldset>`;
+  }
+
+  function nacrtajIzbor() {
+    const prostor = prostorOd(stanje);
+    const ob = oblogaOd(stanje);
+    let br = 1;
+    const dijelovi = [
+      grupa(br++, 'prostor', 'Prostor', PROSTORI, stanje.prostor),
+      grupa(br++, 'obloga', 'Obloga', prostor.obloge.map((id) => ({ id, naziv: oblogaOd(uskladi({ prostor: prostor.id, obloga: id })).naziv })), ob.id),
+      ...ob.pitanja.map((p) => grupa(br++, p.id, p.naslov, p.opcije, stanje[p.id])),
+      grupa(br++, 'ton', 'Ton', tonoviOd(stanje), stanje.ton),
+    ];
+    forma.innerHTML = dijelovi.join('');
+  }
+
+  function osvjezi() {
+    nacrtajIzbor();
+    const opis = opisOd(stanje);
+    const naslov = opis.naslov.charAt(0).toUpperCase() + opis.naslov.slice(1);
+    $('[data-oznaka]').textContent = naslov;
+    platno.setAttribute('aria-label', `3D prikaz: ${prostorOd(stanje).naziv.toLowerCase()}, pod ${opis.naslov}`);
+    $('[data-naslov-sazetka]').textContent = naslov;
+    $('[data-slojevi]').innerHTML = opis.slojevi.map(([n, d]) => `<li><b>${esc(n)}</b><span>${esc(d)}</span></li>`).join('');
+    $('[data-koraci]').innerHTML = opis.koraci.map((k) => `<li>${esc(k)}</li>`).join('');
+    $('[data-trajanje]').textContent = opis.trajanje;
+    $('[data-otpad]').textContent = opis.otpad;
+    $('[data-savjeti]').innerHTML = opis.savjeti.map((t) => `<p class="konf-savjet">${esc(t)}</p>`).join('');
+    $<HTMLAnchorElement>('[data-cta]').href = ponudaZa(stanje);
+    history.replaceState(null, '', `?${new URLSearchParams(stanje)}`);
+    scena?.postavi(stanje.prostor, izgledOd(stanje), opis.slojevi.map(([n]) => n));
+    if (stanjeA) {
+      $('[data-oznaka-b]').innerHTML = `<b>B</b><span>: ${esc(naslov)}</span>`;
+      $('[data-uputa]').innerHTML = `<b>A:</b> ${esc(velikaSlova(opisOd(stanjeA).naslov))}<br><b>B:</b> ${esc(naslov)}<span class="konf-duze"><br>Lijevo je zaključana varijanta A. Promijeni izbor i varijanta B se mijenja uživo.</span>`;
+    }
+  }
+
+  function postaviPogled(p: Pogled) {
+    pogled = p;
+    document.querySelectorAll<HTMLButtonElement>('[data-pogled]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pogled === p)));
+    scena?.pogled(p);
+  }
+
+  function usporedba(da: boolean) {
+    const gumb = $<HTMLButtonElement>('[data-usporedi]');
+    gumb.setAttribute('aria-pressed', String(da));
+    gumb.innerHTML = da ? 'Završi<span class="konf-duze"> usporedbu</span>' : 'Usporedi<span class="konf-duze"> dvije varijante</span>';
+    $<HTMLElement>('[data-usporedba]').hidden = !da;
+    $<HTMLElement>('[data-uputa]').hidden = !da;
+    $<HTMLElement>('[data-oznaka]').hidden = da;
+    if (da) {
+      stanjeA = stanje;
+      $('[data-oznaka-a]').innerHTML = `<b>A</b><span>: ${esc(velikaSlova(opisOd(stanjeA).naslov))}</span>`;
+      stanje = alternativa(stanje);
+      osvjezi();
+      scena?.usporedi(izgledOd(stanjeA));
+    } else {
+      stanjeA = null;
+      scena?.usporedi(null);
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-pogled]').forEach((b) =>
+    b.addEventListener('click', () => {
+      postaviPogled(b.dataset.pogled as Pogled);
+      b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    }),
+  );
+  $('[data-usporedi]').addEventListener('click', () => usporedba(!stanjeA));
+  const klizac = $<HTMLInputElement>('[data-klizac]');
+  klizac.addEventListener('input', () => {
+    const u = Number(klizac.value) / 100;
+    $<HTMLElement>('[data-usporedba]').style.setProperty('--udio', `${u * 100}%`);
+    scena?.podjela(u);
+  });
+
+  forma.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    const fokus = t.name;
+    const prijeProstor = stanje.prostor;
+    stanje = uskladi({ ...stanje, [t.name]: t.value });
+    if (stanje.prostor !== prijeProstor) {
+      if (stanjeA) usporedba(false);
+      pogled = 'prostor';
+      document.querySelectorAll<HTMLButtonElement>('[data-pogled]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pogled === 'prostor')));
+    }
+    osvjezi();
+    forma.querySelector<HTMLInputElement>(`input[name="${fokus}"]:checked`)?.focus();
+  });
+
+  const dijeli = $<HTMLButtonElement>('[data-dijeli]');
+  dijeli.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      dijeli.textContent = 'Poveznica kopirana';
+    } catch {
+      dijeli.textContent = 'Kopiraj iz adresne trake';
+    }
+    setTimeout(() => (dijeli.textContent = 'Kopiraj poveznicu'), 2500);
+  });
+
+  platno.addEventListener('pointerdown', () => $('[data-pomoc]')?.remove(), { once: true });
+
+  osvjezi();
+
+  import('../components/konfigurator/scena')
+    .then(({ pokreni }) => {
+      scena = pokreni(platno);
+      scena.postavi(stanje.prostor, izgledOd(stanje), opisOd(stanje).slojevi.map(([n]) => n));
+      $('[data-ucitavanje]').remove();
+    })
+    .catch(() => {
+      $('[data-ucitavanje]').textContent = 'Preglednik ne može prikazati 3D prostor, ali opis poda ispod vrijedi.';
+    });
+</script>
+
+<style is:global>
+  .konf {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: clamp(7rem, 12vw, 9rem) clamp(1rem, 4vw, 2rem) var(--sekcija);
+  }
+  .konf-uvod { max-width: 44rem; margin-bottom: 2rem; }
+  .konf-uvod h1 { font-size: var(--h2); line-height: 1.02; letter-spacing: -0.02em; margin: 0 0 0.75rem; }
+  .konf-uvod p { color: var(--muted-foreground); font-size: 1.1rem; margin: 0; }
+
+  .konf-raspored { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(18rem, 1fr); gap: clamp(1rem, 3vw, 2.5rem); align-items: start; }
+
+  .konf-scena {
+    position: relative;
+    aspect-ratio: 16 / 11;
+    border-radius: var(--radijus);
+    overflow: hidden;
+    background: linear-gradient(#E9E5DE, #CFC8BD);
+    box-shadow: 0 30px 60px -30px rgb(43 36 32 / 0.45);
+  }
+  .konf-scena canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+  .konf-scena canvas:active { cursor: grabbing; }
+  .konf-ucitavanje { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 1rem; text-align: center; color: var(--muted-foreground); }
+  .konf-oznaka {
+    position: absolute; left: 1rem; bottom: 1rem; margin: 0; max-width: calc(100% - 2rem);
+    padding: 0.45rem 0.85rem; border-radius: 999px;
+    background: rgb(43 36 32 / 0.82); color: var(--gips); font-size: 0.9rem; font-weight: 500;
+    pointer-events: none;
+  }
+  .konf-pomoc {
+    position: absolute; right: 1rem; top: 1rem; margin: 0; padding: 0.3rem 0.7rem; border-radius: 999px;
+    background: rgb(255 255 255 / 0.78); color: var(--wenge); font-size: 0.8rem; pointer-events: none;
+  }
+  .konf-alati { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; margin-top: 0.75rem; }
+  .konf-pogledi { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: #fff; border: 1px solid var(--border); }
+  .konf-pogledi button, .konf-usporedi {
+    min-height: 40px; padding: 0 0.95rem; border-radius: 999px; border: 0; cursor: pointer;
+    background: transparent; color: var(--foreground); font: inherit; font-size: 0.9rem;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .konf-pogledi button:hover { background: var(--accent); }
+  .konf-pogledi button[aria-pressed='true'] { background: var(--wenge); color: var(--gips); }
+  .konf-usporedi { border: 1px solid var(--wenge); background: #fff; font-weight: 600; }
+  .konf-usporedi:hover, .konf-usporedi[aria-pressed='true'] { background: var(--wenge); color: var(--gips); }
+  .konf-pogledi button:focus-visible, .konf-usporedi:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .konf-uputa { margin: 0.6rem 0.25rem 0; font-size: 0.9rem; color: var(--muted-foreground); }
+
+  .konf-usporedba { --udio: 50%; position: absolute; inset: 0; pointer-events: none; }
+  .konf-podjela { position: absolute; top: 0; bottom: 0; left: var(--udio); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15); }
+  .konf-varijanta {
+    position: absolute; top: 1rem; margin: 0; max-width: 45%; padding: 0.4rem 0.8rem; border-radius: 999px;
+    background: rgb(43 36 32 / 0.85); color: var(--gips); font-size: 0.82rem; font-weight: 500;
+  }
+  .konf-varijanta-a { left: 1rem; }
+  .konf-varijanta-b { right: 1rem; }
+  .konf-usporedba input {
+    position: absolute; left: 1rem; right: 1rem; bottom: 1rem; width: calc(100% - 2rem); margin: 0;
+    pointer-events: auto; accent-color: var(--hrast); cursor: ew-resize; height: 28px;
+  }
+  .konf-scena:has(.konf-usporedba:not([hidden])) .konf-pomoc { display: none; }
+
+  .konf-oznake-slojeva { position: absolute; inset: 0; pointer-events: none; }
+  .konf-sloj {
+    padding: 0.25rem 0.6rem; border-radius: 999px; white-space: nowrap;
+    background: rgb(255 255 255 / 0.92); color: var(--wenge); font-size: 0.78rem; font-weight: 600;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+  }
+
+  .konf-napomena { font-size: 0.85rem; color: var(--muted-foreground); margin: 0.75rem 0.25rem 0; }
+
+  .konf-izbor { display: grid; gap: 1.4rem; }
+  .konf-izbor fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .konf-izbor legend { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; font-size: 1.05rem; margin-bottom: 0.7rem; }
+  .konf-izbor legend span {
+    display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+    background: var(--wenge); color: var(--gips); font-size: 0.85rem;
+  }
+  .konf-opcije { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .konf-opcija { position: relative; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+  .konf-opcija input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .konf-opcija span {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 999px;
+    background: #fff; border: 1px solid var(--border); font-size: 0.95rem;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .konf-opcija:hover span { border-color: var(--hrast); }
+  .konf-opcija input:checked ~ span { background: var(--wenge); color: var(--gips); border-color: var(--wenge); }
+  .konf-opcija:has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 999px; }
+  .konf-tonovi .konf-opcija { min-height: 44px; padding: 0.25rem 0.9rem 0.25rem 0.3rem; border-radius: 999px; background: #fff; border: 1px solid var(--border); }
+  .konf-tonovi .konf-opcija span { padding: 0; border: 0; background: none; min-height: 0; }
+  .konf-tonovi .konf-opcija i { width: 2.1rem; height: 2.1rem; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); }
+  .konf-tonovi .konf-opcija:has(input:checked) { border-color: var(--wenge); box-shadow: inset 0 0 0 1.5px var(--wenge); }
+  .konf-tonovi .konf-opcija input:checked ~ span { background: none; color: inherit; font-weight: 600; }
+
+  .konf-rezultat { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 1rem; margin-top: clamp(2rem, 4vw, 3rem); }
+  .konf-kartica { background: #fff; border: 1px solid var(--border); border-radius: var(--radijus); padding: clamp(1.25rem, 2.5vw, 1.75rem); }
+  .konf-kartica h2 { font-size: 1.25rem; margin: 0 0 1rem; letter-spacing: -0.01em; }
+  .konf-slojevi ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+  .konf-slojevi li { display: grid; gap: 0.1rem; padding: 0.6rem 0.8rem; border-radius: 0.6rem; background: var(--gips); border-left: 4px solid var(--hrast); }
+  .konf-slojevi li:nth-child(2) { border-left-color: #CDBE9B; }
+  .konf-slojevi li:nth-child(3) { border-left-color: #A9A59E; }
+  .konf-slojevi li:nth-child(n + 4) { border-left-color: #77736C; }
+  .konf-slojevi b { font-weight: 600; }
+  .konf-slojevi span { font-size: 0.88rem; color: var(--muted-foreground); }
+  .konf-postupak ol { list-style: decimal; margin: 0; padding-left: 1.3rem; display: grid; gap: 0.55rem; }
+  .konf-postupak li::marker { font-weight: 700; color: var(--hrast); }
+  .konf-sazetak { background: var(--wenge); color: var(--gips); border-color: var(--wenge); }
+  .konf-sazetak dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0 0 1rem; }
+  .konf-sazetak dt { font-size: 0.85rem; color: #B8B2A9; }
+  .konf-sazetak dd { margin: 0.15rem 0 0; font-size: 1.35rem; font-weight: 600; }
+  .konf-savjet { margin: 0 0 0.9rem; color: #DCD6CD; }
+  .konf-akcije { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
+  .konf-cta {
+    display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.3rem; border-radius: 999px;
+    background: linear-gradient(135deg, var(--hrast-svijetli), var(--hrast)); color: var(--crna);
+    font-weight: 600; text-decoration: none;
+  }
+  .konf-cta:focus-visible, .konf-dijeli:focus-visible { outline: 2px solid var(--gips); outline-offset: 3px; }
+  .konf-dijeli {
+    min-height: 48px; padding: 0 1.1rem; border-radius: 999px; cursor: pointer;
+    background: transparent; color: var(--gips); border: 1px solid rgb(239 239 236 / 0.35); font: inherit;
+  }
+  .konf-dijeli:hover { border-color: var(--gips); }
+  .konf-sitno { font-size: 0.8rem; color: #B8B2A9; margin: 1rem 0 0; }
+
+  .konf-lijevo { position: sticky; top: 6rem; min-width: 0; }
+  .konf-pozornica, .konf-izbor, .konf-alati { min-width: 0; }
+  .konf-pozornica { position: static; }
+  .konf-prst { display: none; }
+  @media (pointer: coarse) { .konf-mis { display: none; } .konf-prst { display: inline; } }
+
+  @media (max-width: 1000px) {
+    .konf-raspored { grid-template-columns: 1fr; gap: 0.75rem; }
+    /* lijevi stupac se rastavlja: ljepljiv ostaje samo prikaz, alati skrolaju s izborom */
+    .konf-lijevo { display: contents; }
+    .konf-pozornica { position: sticky; top: calc(82px + 0.4rem); z-index: 5; }
+    .konf-scena { aspect-ratio: 16 / 10.5; box-shadow: 0 14px 30px -18px rgb(43 36 32 / 0.6); }
+    .konf-pozornica { background: var(--background); padding-bottom: 0.5rem; }
+    .konf-alati { margin-top: 0.5rem; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+    .konf-alati::-webkit-scrollbar { display: none; }
+    .konf-pogledi { flex-wrap: nowrap; flex: none; }
+    .konf-pogledi button, .konf-usporedi { white-space: nowrap; flex: none; }
+    .konf-uputa { margin-top: 0; }
+    .konf-izbor { margin-top: 0.75rem; }
+    .konf-rezultat { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 1000px) and (max-height: 640px) {
+    .konf-pozornica { position: static; }
+  }
+  @media (max-width: 600px) {
+    .konf-duze { display: none; }
+    .konf-napomena { display: none; }
+    .konf-scena { border-radius: 1rem; }
+    .konf-oznaka { left: 0.6rem; bottom: 0.6rem; max-width: calc(100% - 1.2rem); padding: 0.3rem 0.65rem; font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .konf-pomoc { top: 0.6rem; right: 0.6rem; font-size: 0.72rem; }
+    .konf-varijanta { top: 0.6rem; padding: 0.25rem 0.6rem; font-size: 0.8rem; }
+    .konf-varijanta span { display: none; }
+    .konf-varijanta-a { left: 0.6rem; }
+    .konf-varijanta-b { right: 0.6rem; }
+    .konf-usporedba input { left: 0.6rem; right: 0.6rem; bottom: 0.4rem; width: calc(100% - 1.2rem); }
+    .konf-sloj { font-size: 0.66rem; padding: 0.15rem 0.45rem; }
+    .konf-pogledi button, .konf-usporedi { min-height: 44px; padding: 0 0.8rem; font-size: 0.85rem; }
+  }
+</style>
